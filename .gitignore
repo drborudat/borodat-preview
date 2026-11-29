@@ -1,0 +1,10 @@
+__pycache__/
+.server-check/
+*.bak
+*.auth_backup
+*.auth_candidate
+*.backup_*
+*.before-*
+panel-*
+drb-*
+*contact-sheet*
