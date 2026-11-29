@@ -206,6 +206,9 @@ function saveCart() {
 function renderCart() {
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   $('#cartCount').textContent = count.toLocaleString('fa-IR');
+  $('#cartCount').hidden = count === 0;
+  const bn = document.getElementById('bnCount');
+  if (bn) { bn.textContent = count.toLocaleString('fa-IR'); bn.hidden = count === 0; }
 
   $('#cartItems').innerHTML = cart.map((item, index) => `
     <article class="cart-row">
@@ -396,12 +399,12 @@ checkoutForm.addEventListener('submit', event => {
 
 renderCart();
 
-$$('.favorite').forEach(b=>b.onclick=()=>{
+$$('.favorite').forEach(b=>{b.dataset.bound='1';b.onclick=()=>{
  b.classList.toggle('selected');
  b.innerHTML=b.classList.contains('selected')
  ?'<i class="fa-solid fa-heart"></i>'
  :'<i class="fa-regular fa-heart"></i>';
-});
+}});
 
 $$('.tabs button').forEach(b=>b.onclick=()=>{
  $$('.tabs button').forEach(x=>x.classList.remove('active'));
@@ -443,8 +446,10 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     return Number.isFinite(n) && n > 0 ? n : 0;
   };
 
+  const faDigits = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
   const rialText = value =>
-    Math.round(toman(value) * 10).toLocaleString('fa-IR') + ' ریال';
+    faDigits(String(Math.round(toman(value) * 10)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) +
+    ' <span class="unit">ریال</span>';
 
   const cleanText = value =>
     String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -506,8 +511,8 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
         <h3>${name}</h3>
         <p class="price">${price ? rialText(price) : 'تماس بگیرید'}</p>
         ${stock > 0
-          ? '<small class="product-stock">موجود</small>'
-          : '<small class="product-stock">ناموجود</small>'}
+          ? '<small class="product-stock in">موجود</small>'
+          : '<small class="product-stock out">ناموجود</small>'}
       </article>`;
   }
 
@@ -535,9 +540,9 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   function renderBest() {
     const section = bestSections[bestMode];
     const messages = {
-      bestseller: 'هنوز فروش تکمیل‌شده‌ای برای نمایش پرفروش‌ترین‌ها ثبت نشده است.',
-      discounted: 'در حال حاضر محصول تخفیف‌داری برای نمایش وجود ندارد.',
-      newest: 'هنوز محصولی برای نمایش ثبت نشده است.'
+      bestseller: 'به‌زودی پرفروش‌ترین‌ها اینجا نمایش داده می‌شوند.',
+      discounted: 'فعلاً محصول تخفیف‌داری نداریم.',
+      newest: 'به‌زودی محصولات جدید اضافه می‌شوند.'
     };
 
     if (!section || section.active !== true) {
@@ -589,10 +594,9 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 
   function renderMagazine(posts) {
     if (!blogTrack) return;
-    if (!Array.isArray(posts) || !posts.length) {
-      blogTrack.innerHTML = '<p class="homepage-empty">هنوز مطلب منتشرشده‌ای در مجله ثبت نشده است.</p>';
-      return;
-    }
+    const magSection = document.getElementById('magazine');
+    if (magSection) magSection.hidden = !(Array.isArray(posts) && posts.length);
+    if (!Array.isArray(posts) || !posts.length) return;
 
     blogTrack.innerHTML = posts.map(post => {
       const title = esc(post.title || 'مطلب مجله');
@@ -637,7 +641,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 
   async function loadHomepage() {
     [featuredTrack, latestTrack, bestTrack].forEach(track => {
-      track.innerHTML = '<p class="homepage-empty">در حال دریافت اطلاعات فروشگاه...</p>';
+      track.innerHTML = '<p class="homepage-empty">در حال بارگذاری...</p>';
     });
 
     const paths = [
@@ -655,7 +659,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
         !Array.isArray(results[0].value.products)) {
       console.error('Homepage products API:', results[0].reason);
       [featuredTrack, latestTrack, bestTrack].forEach(track => {
-        track.innerHTML = '<p class="homepage-empty">دریافت محصولات از سرور انجام نشد. اتصال پنل را بررسی کنید.</p>';
+        track.innerHTML = '<p class="homepage-empty">محصولات الان بارگذاری نشد. چند لحظه دیگر صفحه را دوباره باز کنید.</p>';
       });
       return;
     }
@@ -670,7 +674,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
       homepageProducts.filter(p =>
         p.is_special === true || p.is_special === 1 || p.is_special === 'true'
       ),
-      'هنوز محصول ویژه‌ای از پنل انتخاب نشده است.'
+      'به‌زودی محصولات ویژه اینجا قرار می‌گیرند.'
     );
 
     if (results[1].status === 'fulfilled' &&
@@ -746,6 +750,14 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   });
 
   document.addEventListener('click', event => {
+    const fav = event.target.closest('.favorite');
+    if (!fav || fav.dataset.bound) return;
+    fav.classList.toggle('selected');
+    fav.innerHTML = fav.classList.contains('selected')
+      ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';
+  });
+
+  document.addEventListener('click', event => {
     const tab = event.target.closest('.tabs button');
     if (!tab) return;
 
@@ -771,4 +783,25 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   });
 
   loadHomepage();
+})();
+
+(() => {
+  const bt = document.getElementById('backTop');
+  if (!bt) return;
+  const sync = () => bt.classList.toggle('show', window.scrollY > 400);
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+})();
+
+/* مخفی‌کردن فلش‌های کناری وقتی چیزی برای اسکرول نیست */
+(() => {
+  const sync = () => $$('.section-arrows').forEach(box => {
+    const btn = box.querySelector('[data-scroll]');
+    const track = btn && document.getElementById(btn.dataset.scroll);
+    if (track) box.classList.toggle('no-scroll', track.scrollWidth <= track.clientWidth + 6);
+  });
+  $$('.product-track,.blog-track').forEach(t => new MutationObserver(sync).observe(t, { childList: true }));
+  window.addEventListener('resize', sync);
+  window.addEventListener('load', sync);
+  sync(); setTimeout(sync, 800); setTimeout(sync, 2500);
 })();

@@ -12,14 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
 <header class="header">
   <button class="menu-btn" id="menuBtn"><i class="fa-solid fa-bars"></i> منو</button>
   <a href="#" class="logo"><span class="logo-caption"><span class="logo-name">دکتر برودت</span><small>تخصصی در لوازم کولر گازی</small></span></a>
-  <button class="cart" type="button" onclick="document.getElementById('cartOverlay').classList.add('open');document.body.classList.add('cart-open')"><i class="fa-solid fa-cart-shopping"></i><span id="cartCount">۰</span></button>
+  <button class="cart" type="button" onclick="document.getElementById('cartOverlay').classList.add('open');document.body.classList.add('cart-open')"><i class="fa-solid fa-cart-shopping"></i><span id="cartCount" hidden>۰</span></button>
 </header>
 
 <nav class="mobile-menu" id="mobileMenu">
@@ -55,7 +55,7 @@
 <section class="filter-area">
   <h3>فیلتر محصولات</h3>
   <div class="filter-row">
-    <select id="categoryFilter"><option value="">دسته بندی ها</option><option>قطعات کولر گازی</option><option>ابزار نصب</option><option>گاز مبرد</option><option>قطعات الکترونیکی</option></select>
+    <select id="categoryFilter"><option value="">همه دسته‌بندی‌ها</option><option>قطعات کولر گازی</option><option>ابزار نصب</option><option>گاز مبرد</option><option>قطعات الکترونیکی</option></select>
     <select id="brandFilter"><option value="">برند محصول</option><option>عمومی</option><option>گری</option><option>ال جی</option><option>سامسونگ</option></select>
     <select id="stockFilter"><option value="">وضعیت موجودی</option><option value="yes">موجود</option><option value="no">ناموجود</option></select>
     <button class="filter-btn" id="filterBtn">فیلتر</button>
@@ -73,7 +73,7 @@
 </section>
 
 <section class="categories" id="categories">
-  <div class="section-heading"><h2>دسته بندی محصولات</h2></div>
+  <div class="section-heading"><h2>دسته‌بندی محصولات</h2></div>
   <div class="category-grid">
     <a href="#latest" class="category-banner"><div><small>زیرنویس عنوان بنر</small><h3>قطعات کولر گازی</h3><span>خرید کنید</span></div></a>
     <a href="#latest" class="category-banner"><div><small>زیرنویس عنوان بنر</small><h3>ابزار نصب و تعمیر</h3><span>خرید کنید</span></div></a>
@@ -101,7 +101,7 @@
 </section>
 
 <section class="products-section bestsellers" id="bestsellers">
-  <div class="section-heading"><h2>ترین های فروشگاه</h2><div class="section-arrows"><button data-scroll="bestTrack" data-dir="-1"><i class="fa-solid fa-chevron-right"></i></button><button data-scroll="bestTrack" data-dir="1"><i class="fa-solid fa-chevron-left"></i></button></div></div>
+  <div class="section-heading"><h2>ترین‌های فروشگاه</h2><div class="section-arrows"><button data-scroll="bestTrack" data-dir="-1"><i class="fa-solid fa-chevron-right"></i></button><button data-scroll="bestTrack" data-dir="1"><i class="fa-solid fa-chevron-left"></i></button></div></div>
   <div class="tabs"><button class="active" data-tab="popular">پرفروش‌ترین‌ها</button><button data-tab="discounted">پرتخفیف‌ترین‌ها</button><button data-tab="newest">جدیدترین‌ها</button></div>
   <div class="product-track light-track" id="bestTrack">
     <article class="product-card"><div class="product-image"><img src="images/test-product.jpg" alt="تصویر آزمایشی محصول"></div><span class="discount">٪۱۵</span><div class="product-actions"><button class="add-cart"><i class="fa-solid fa-cart-shopping"></i></button><button class="favorite"><i class="fa-regular fa-heart"></i></button></div><h3>ابزار نصب کولر گازی</h3><p class="price">۱۴,۵۰۰,۰۰۰ ریال</p></article>
@@ -116,7 +116,7 @@
   <div class="footer-about">
     <h3>درباره دکتر برودت</h3>
     <p>فروش تخصصی قطعات، لوازم و تجهیزات کولر گازی؛ همراه شما در انتخاب و تهیه محصولات مورد نیاز نصب، سرویس و تعمیر.</p>
-    <a href="/about.html">درباره ما</a>
+    <a href="/about.html" class="about-link">درباره ما <span aria-hidden="true">←</span></a>
   </div>
 
   <div class="footer-grid">
@@ -146,11 +146,11 @@
   </div>
 
   <div class="trust">
-    <span class="snow">❄</span>
-    <b dir="ltr">DB+❄️</b>
+    <svg class="trust-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.2 7l15.6 10M19.8 7 4.2 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>
+    <b dir="ltr">DB</b>
     <p>تخصصی در لوازم کولر گازی</p>
   </div>
-  <div class="copyright">تمام حقوق این وب‌سایت متعلق به دکتر برودت است.</div>
+  <div class="copyright">© ۱۴۰۵ تمام حقوق این وب‌سایت متعلق به دکتر برودت است.</div>
 </footer>
 
 
@@ -213,12 +213,12 @@
 
 <nav class="bottom-nav">
   <a href="#"><i class="fa-regular fa-user"></i><small>حساب کاربری من</small></a>
-  <a href="#"><i class="fa-solid fa-cart-shopping"></i><small>سبد خرید</small></a>
+  <a href="#" class="bn-cart"><i class="fa-solid fa-cart-shopping"></i><em id="bnCount" hidden>۰</em><small>سبد خرید</small></a>
   <a href="#"><i class="fa-regular fa-heart"></i><small>علاقه‌مندی</small></a>
-  <a href="#home"><i class="fa-solid fa-store"></i><small>فروشگاه</small></a>
+  <a href="#home" class="active" aria-current="page"><i class="fa-solid fa-store"></i><small>فروشگاه</small></a>
 </nav>
 <button class="back-top" id="backTop"><i class="fa-solid fa-chevron-up"></i></button>
-<script src="script.js?v=13"></script>
+<script src="script.js?v=15"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
