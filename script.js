@@ -1,14 +1,24 @@
 const $=s=>document.querySelector(s);
-const API_BASE = 'https://borodat-panel.onrender.com';
-const backendMediaUrl = value => {
+const BACKEND = 'https://borodat-panel.onrender.com';
+const API_BASE = '';   // همان دامنه سایت (Cloudflare Function)؛ اگر در دسترس نبود مستقیم به BACKEND می‌رود
+const PROXY_HOSTS = ['ghizwjxqhqhwucfonkca.supabase.co', 'borodat-panel.onrender.com'];
+const directMediaUrl = value => {
   const raw = String(value || '').trim();
   if (!raw) return '';
   try {
-    const url = new URL(raw, API_BASE);
+    const url = new URL(raw, BACKEND);
     return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
   } catch (_) {
     return '';
   }
+};
+const backendMediaUrl = value => {
+  const direct = directMediaUrl(value);
+  if (!direct) return '';
+  try {
+    if (PROXY_HOSTS.includes(new URL(direct).hostname)) return '/img?u=' + encodeURIComponent(direct);
+  } catch (_) {}
+  return direct;
 };
 const $$=s=>document.querySelectorAll(s);
 
@@ -454,21 +464,35 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   const cleanText = value =>
     String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
+  async function fetchJson(url, ms) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms);
+    try {
+      const response = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+      if (!response.ok) throw new Error(url + ': HTTP ' + response.status);
+      const data = await response.json();
+      if (!data || data.success !== true) throw new Error(url + ': پاسخ نامعتبر');
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function getApi(path) {
     const cacheKey = 'drbApi:' + path;
     let lastError;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const response = await fetch(API_BASE + path, { cache: 'no-store' });
-        if (!response.ok) throw new Error(path + ': HTTP ' + response.status);
-        const data = await response.json();
-        if (!data || data.success !== true) throw new Error(path + ': پاسخ نامعتبر');
-        try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (_) {}
-        return data;
-      } catch (error) {
-        lastError = error;
-        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 2500 * (attempt + 1)));
+    for (let attempt = 0; attempt < 2; attempt++) {
+      // اول از همین دامنه (پایدار)، بعد مستقیم از سرور اصلی
+      for (const [base, ms] of [[API_BASE, 45000], [BACKEND, 15000]]) {
+        try {
+          const data = await fetchJson(base + path, ms);
+          try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (_) {}
+          return data;
+        } catch (error) {
+          lastError = error;
+        }
       }
+      if (attempt < 1) await new Promise(resolve => setTimeout(resolve, 1500));
     }
     try {
       const saved = JSON.parse(localStorage.getItem(cacheKey) || 'null');
@@ -480,6 +504,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   function productCard(product) {
     const name = esc(product.name);
     const image = backendMediaUrl(product.image);
+    const imageDirect = directMediaUrl(product.image);
     const price = toman(product.price);
     const stock = Number(latinDigits(product.stock)) || 0;
     const discount = Number(product.discount_percent) || 0;
@@ -493,8 +518,8 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
         data-product-stock="${stock}">
         <div class="product-image">
           ${image
-            ? `<img src="${esc(image)}" alt="${name}" loading="lazy"
-                 onerror="this.remove();this.parentElement.classList.add('image-unavailable');this.parentElement.textContent='تصویر محصول در دسترس نیست';">`
+            ? `<img src="${esc(image)}" data-direct="${esc(imageDirect)}" alt="${name}" loading="lazy"
+                 onerror="if(!this.dataset.retry&&this.dataset.direct&&this.src.indexOf('/img?u=')>-1){this.dataset.retry='1';this.src=this.dataset.direct;return;}this.remove();this.parentElement.classList.add('image-unavailable');this.parentElement.textContent='تصویر محصول در دسترس نیست';">`
             : `<div class="image-unavailable">تصویر محصول ثبت نشده است</div>`}
         </div>
         ${discount > 0
@@ -639,31 +664,17 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     });
   }
 
-  async function loadHomepage() {
-    [featuredTrack, latestTrack, bestTrack].forEach(track => {
-      track.innerHTML = '<p class="homepage-empty">در حال بارگذاری...</p>';
-    });
+  const HOME_PATHS = [
+    '/api/products',
+    '/api/categories',
+    '/api/latest-products',
+    '/api/store-best',
+    '/api/slides',
+    '/api/magazine'
+  ];
+  const HOME_TRACKS = [featuredTrack, latestTrack, bestTrack];
 
-    const paths = [
-      '/api/products',
-      '/api/categories',
-      '/api/latest-products',
-      '/api/store-best',
-      '/api/slides',
-      '/api/magazine'
-    ];
-
-    const results = await Promise.allSettled(paths.map(getApi));
-
-    if (results[0].status !== 'fulfilled' ||
-        !Array.isArray(results[0].value.products)) {
-      console.error('Homepage products API:', results[0].reason);
-      [featuredTrack, latestTrack, bestTrack].forEach(track => {
-        track.innerHTML = '<p class="homepage-empty">محصولات الان بارگذاری نشد. چند لحظه دیگر صفحه را دوباره باز کنید.</p>';
-      });
-      return;
-    }
-
+  function applyHomepage(results) {
     const productsData = results[0].value;
     homepageProducts = productsData.products.filter(p =>
       p && p.id != null && String(p.name || '').trim()
@@ -710,6 +721,47 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     renderLatest();
     updateBestTabs();
     renderBest();
+  }
+
+  const readHomeCache = path => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('drbApi:' + path) || 'null');
+      return saved && saved.success === true ? saved : null;
+    } catch (_) { return null; }
+  };
+  const homeSignature = list =>
+    JSON.stringify(list.map(x => x.status === 'fulfilled' ? x.value : null));
+  let homeRetries = 0;
+
+  async function loadHomepage() {
+    // ۱) اگر قبلاً داده ذخیره شده، همان لحظه نشان بده
+    const cachedResults = HOME_PATHS.map(path => {
+      const saved = readHomeCache(path);
+      return saved ? { status: 'fulfilled', value: saved } : { status: 'rejected' };
+    });
+    const hasCache = cachedResults[0].status === 'fulfilled' &&
+      Array.isArray(cachedResults[0].value.products);
+
+    if (hasCache) applyHomepage(cachedResults);
+    else HOME_TRACKS.forEach(track => {
+      track.innerHTML = '<p class="homepage-empty">در حال بارگذاری...</p>';
+    });
+
+    // ۲) نسخه تازه را بگیر و اگر فرق داشت جایگزین کن
+    const results = await Promise.allSettled(HOME_PATHS.map(getApi));
+    const ok = results[0].status === 'fulfilled' && Array.isArray(results[0].value.products);
+
+    if (ok) {
+      if (!hasCache || homeSignature(results) !== homeSignature(cachedResults)) applyHomepage(results);
+      return;
+    }
+    if (hasCache) return;
+
+    console.error('Homepage products API:', results[0].reason);
+    HOME_TRACKS.forEach(track => {
+      track.innerHTML = '<p class="homepage-empty">محصولات الان بارگذاری نشد. <button type="button" class="retry-btn" onclick="location.reload()">تلاش دوباره</button></p>';
+    });
+    if (homeRetries++ < 4) setTimeout(loadHomepage, 8000);
   }
 
   document.addEventListener('click', event => {

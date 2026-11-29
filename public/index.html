@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Dr Borudat">
 <title>دکتر برودت | فروشگاه تخصصی قطعات کولر گازی</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
@@ -37,7 +37,7 @@
   <div class="hero-slider">
     <div class="hero-track" id="heroTrack">
       <article class="hero-slide active">
-        <img src="https://ghizwjxqhqhwucfonkca.supabase.co/storage/v1/object/public/products/sliders/634275c0-946d-4226-bcba-caa19b982a5a_1000117086.png"
+        <img src="/img?u=https%3A%2F%2Fghizwjxqhqhwucfonkca.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fproducts%2Fsliders%2F634275c0-946d-4226-bcba-caa19b982a5a_1000117086.png"
              alt="اسلایدر ۱" loading="eager" fetchpriority="high" decoding="async">
         <div class="hero-copy">
           <h2>اسلایدر ۱</h2>
@@ -222,7 +222,7 @@
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/service-worker.js?v=8", { updateViaCache: "none" })
+    navigator.serviceWorker.register("/service-worker.js")
       .catch(error => console.error("PWA:", error));
   });
 }

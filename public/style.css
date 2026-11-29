@@ -1447,3 +1447,4 @@ a,button,select{transition:background-color .18s,color .18s,border-color .18s,bo
 .header .menu-btn i,.header .cart i{color:#fff!important;font-size:15px}
 .header .menu-btn:hover,.header .cart:hover{background:rgba(255,255,255,.16)!important}
 .header .cart span{border:2px solid #0B1F3A;line-height:14px!important;top:-8px!important;left:-8px!important}
+.retry-btn{margin-inline-start:8px;padding:4px 14px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font-size:13px}
