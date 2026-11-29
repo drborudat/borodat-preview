@@ -457,23 +457,44 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   async function getApi(path) {
     const cacheKey = 'drbApi:' + path;
     let lastError;
+
     for (let attempt = 0; attempt < 3; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
       try {
-        const response = await fetch(API_BASE + path, { cache: 'no-store' });
+        const response = await fetch(API_BASE + path, {
+          cache: 'no-store',
+          signal: controller.signal
+        });
+
         if (!response.ok) throw new Error(path + ': HTTP ' + response.status);
+
         const data = await response.json();
-        if (!data || data.success !== true) throw new Error(path + ': پاسخ نامعتبر');
-        try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (_) {}
+        if (!data || data.success !== true) {
+          throw new Error(path + ': پاسخ نامعتبر');
+        }
+
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(data));
+        } catch (_) {}
+
         return data;
       } catch (error) {
         lastError = error;
-        if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 2500 * (attempt + 1)));
+        if (attempt < 2) {
+          await new Promise(resolve => setTimeout(resolve, 1500 * (attempt + 1)));
+        }
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
+
     try {
       const saved = JSON.parse(localStorage.getItem(cacheKey) || 'null');
       if (saved && saved.success === true) return saved;
     } catch (_) {}
+
     throw lastError;
   }
 
@@ -644,72 +665,72 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
       track.innerHTML = '<p class="homepage-empty">در حال بارگذاری...</p>';
     });
 
-    const paths = [
-      '/api/products',
-      '/api/categories',
-      '/api/latest-products',
-      '/api/store-best',
-      '/api/slides',
-      '/api/magazine'
+    const jobs = [
+      getApi('/api/products').then(data => {
+        if (!Array.isArray(data.products)) throw new Error('ساختار پاسخ محصولات نامعتبر است');
+
+        homepageProducts = data.products.filter(p =>
+          p && p.id != null && String(p.name || '').trim()
+        );
+
+        renderTrack(
+          featuredTrack,
+          homepageProducts.filter(p =>
+            p.is_special === true || p.is_special === 1 || p.is_special === 'true'
+          ),
+          'به‌زودی محصولات ویژه اینجا قرار می‌گیرند.'
+        );
+
+        renderCategories();
+        renderLatest();
+      }).catch(error => {
+        console.error('Homepage products API:', error);
+        featuredTrack.innerHTML = '<p class="homepage-empty">محصولات ویژه فعلاً بارگذاری نشدند.</p>';
+        latestTrack.innerHTML = '<p class="homepage-empty">محصولات فعلاً بارگذاری نشدند. لطفاً دوباره تلاش کنید.</p>';
+      }),
+
+      getApi('/api/categories').then(data => {
+        if (!Array.isArray(data.categories)) throw new Error('ساختار پاسخ دسته‌بندی نامعتبر است');
+        panelCategories = data.categories;
+        renderCategories();
+      }).catch(error => {
+        console.warn('Categories API:', error);
+        renderCategories();
+      }),
+
+      getApi('/api/latest-products').then(data => {
+        if (!Array.isArray(data.products)) throw new Error('ساختار پاسخ جدیدترین محصولات نامعتبر است');
+        latestProducts = data.products;
+        renderLatest();
+      }).catch(error => {
+        console.warn('Latest products API:', error);
+        renderLatest();
+      }),
+
+      getApi('/api/store-best').then(data => {
+        if (!data.sections) throw new Error('ساختار پاسخ ترین‌های فروشگاه نامعتبر است');
+        bestSections = data.sections;
+        updateBestTabs();
+        renderBest();
+      }).catch(error => {
+        console.warn('Store-best API:', error);
+        renderBest();
+      }),
+
+      getApi('/api/slides').then(data => {
+        if (Array.isArray(data.slides)) renderPanelSlides(data.slides);
+      }).catch(error => {
+        console.warn('Slides API:', error);
+      }),
+
+      getApi('/api/magazine').then(data => {
+        if (Array.isArray(data.posts)) renderMagazine(data.posts);
+      }).catch(error => {
+        console.warn('Magazine API:', error);
+      })
     ];
 
-    const results = await Promise.allSettled(paths.map(getApi));
-
-    if (results[0].status !== 'fulfilled' ||
-        !Array.isArray(results[0].value.products)) {
-      console.error('Homepage products API:', results[0].reason);
-      [featuredTrack, latestTrack, bestTrack].forEach(track => {
-        track.innerHTML = '<p class="homepage-empty">محصولات الان بارگذاری نشد. چند لحظه دیگر صفحه را دوباره باز کنید.</p>';
-      });
-      return;
-    }
-
-    const productsData = results[0].value;
-    homepageProducts = productsData.products.filter(p =>
-      p && p.id != null && String(p.name || '').trim()
-    );
-
-    renderTrack(
-      featuredTrack,
-      homepageProducts.filter(p =>
-        p.is_special === true || p.is_special === 1 || p.is_special === 'true'
-      ),
-      'به‌زودی محصولات ویژه اینجا قرار می‌گیرند.'
-    );
-
-    if (results[1].status === 'fulfilled' &&
-        Array.isArray(results[1].value.categories)) {
-      panelCategories = results[1].value.categories;
-    }
-
-    if (results[2].status === 'fulfilled' &&
-        Array.isArray(results[2].value.products)) {
-      latestProducts = results[2].value.products;
-    }
-
-    if (results[3].status === 'fulfilled' &&
-        results[3].value.sections) {
-      bestSections = results[3].value.sections;
-    } else {
-      console.warn('Store-best API is not available yet:', results[3].reason);
-    }
-
-    if (results[4].status === 'fulfilled' &&
-        Array.isArray(results[4].value.slides)) {
-      renderPanelSlides(results[4].value.slides);
-    }
-
-    if (results[5].status === 'fulfilled' &&
-        Array.isArray(results[5].value.posts)) {
-      renderMagazine(results[5].value.posts);
-    } else {
-      console.warn('Magazine API is not available yet:', results[5].reason);
-    }
-
-    renderCategories();
-    renderLatest();
-    updateBestTabs();
-    renderBest();
+    await Promise.allSettled(jobs);
   }
 
   document.addEventListener('click', event => {
