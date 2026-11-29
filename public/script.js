@@ -469,7 +469,11 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     const timer = setTimeout(() => ctl.abort(), ms);
     try {
       const response = await fetch(url, { cache: 'no-store', signal: ctl.signal });
-      if (!response.ok) throw new Error(url + ': HTTP ' + response.status);
+      if (!response.ok) {
+        const err = new Error(url + ': HTTP ' + response.status);
+        err.status = response.status;
+        throw err;
+      }
       const data = await response.json();
       if (!data || data.success !== true) throw new Error(url + ': پاسخ نامعتبر');
       return data;
@@ -482,14 +486,22 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     const cacheKey = 'drbApi:' + path;
     let lastError;
     for (let attempt = 0; attempt < 2; attempt++) {
-      // اول از همین دامنه (پایدار)، بعد مستقیم از سرور اصلی
-      for (const [base, ms] of [[API_BASE, 45000], [BACKEND, 15000]]) {
+      try {
+        // اول از همین دامنه (پایدار)
+        const data = await fetchJson(API_BASE + path, 45000);
+        try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (_) {}
+        return data;
+      } catch (error) {
+        lastError = error;
+        // اگر همین دامنه جواب خطای سرور داد (۵xx) یعنی مشکل از سرور اصلی است؛ وصل‌شدن مستقیم کمکی نمی‌کند
+        if (error.status >= 500) break;
+        // اگر فانکشن در دسترس نبود (۴۰۴ یا قطعی)، یک بار مستقیم امتحان کن
         try {
-          const data = await fetchJson(base + path, ms);
+          const data = await fetchJson(BACKEND + path, 12000);
           try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (_) {}
           return data;
-        } catch (error) {
-          lastError = error;
+        } catch (error2) {
+          lastError = error2;
         }
       }
       if (attempt < 1) await new Promise(resolve => setTimeout(resolve, 1500));
@@ -747,17 +759,32 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
       track.innerHTML = '<p class="homepage-empty">در حال بارگذاری...</p>';
     });
 
-    // ۲) نسخه تازه را بگیر و اگر فرق داشت جایگزین کن
-    const results = await Promise.allSettled(HOME_PATHS.map(getApi));
-    const ok = results[0].status === 'fulfilled' && Array.isArray(results[0].value.products);
+    // ۲) نسخه تازه را بگیر؛ محصولات به‌محض رسیدن نشان داده شوند، بقیه هر کدام که رسید اضافه شود
+    const live = HOME_PATHS.map(() => ({ status: 'pending' }));
+    let drawn = false, timer = null;
+    const redraw = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (live[0].status !== 'fulfilled') return;
+        const merged = live.map((x, i) => x.status === 'fulfilled' ? x : cachedResults[i]);
+        if (drawn || !hasCache || homeSignature(merged) !== homeSignature(cachedResults)) {
+          applyHomepage(merged);
+          drawn = true;
+        }
+      }, 60);
+    };
 
-    if (ok) {
-      if (!hasCache || homeSignature(results) !== homeSignature(cachedResults)) applyHomepage(results);
-      return;
-    }
-    if (hasCache) return;
+    await Promise.all(HOME_PATHS.map((path, i) =>
+      getApi(path).then(
+        value => { live[i] = { status: 'fulfilled', value }; redraw(); },
+        reason => { live[i] = { status: 'rejected', reason }; }
+      )
+    ));
 
-    console.error('Homepage products API:', results[0].reason);
+    const ok = live[0].status === 'fulfilled' && Array.isArray(live[0].value.products);
+    if (ok || hasCache) return;
+
+    console.error('Homepage products API:', live[0].reason);
     HOME_TRACKS.forEach(track => {
       track.innerHTML = '<p class="homepage-empty">محصولات الان بارگذاری نشد. <button type="button" class="retry-btn" onclick="location.reload()">تلاش دوباره</button></p>';
     });
