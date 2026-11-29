@@ -2762,7 +2762,14 @@ created_at:String(
 product.created_at??
 product.createdAt??
 ""
-).trim()
+).trim(),
+
+is_special:
+product.is_special === true ||
+product.is_special === 1 ||
+["true","1","yes","on"].includes(
+String(product.is_special ?? "").trim().toLowerCase()
+)
 
 };
 
@@ -3137,8 +3144,17 @@ return;
 }
 
 
+const specialProducts =
+products.filter(product => product.is_special === true);
+
+if(!specialProducts.length){
+box.innerHTML =
+'<div class="empty-products">هنوز محصول ویژه‌ای انتخاب نشده است.</div>';
+return;
+}
+
 box.innerHTML=
-products
+specialProducts
 .slice(0,4)
 .map(product=>
 

@@ -1,12 +1,13 @@
 import os
 import uuid
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import requests
 import psycopg
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, session
 from flask_cors import CORS
+from werkzeug.security import check_password_hash
 
 
 # =====================================================
@@ -16,6 +17,14 @@ from flask_cors import CORS
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY")
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_NAME="borodat_preview_session",
+    SESSION_COOKIE_SECURE=os.environ.get("LOCAL_ADMIN_DEV") != "1",
+    SESSION_COOKIE_SAMESITE="Strict",
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=12)
+)
 CORS(app)
 
 BALE_TOKEN = os.environ.get("BALE_TOKEN")
@@ -26,6 +35,7 @@ DATABASE_URL = os.environ.get("DATABASE_URL")
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 SUPABASE_BUCKET = os.environ.get("SUPABASE_BUCKET", "videos")
+SUPABASE_PRODUCT_BUCKET = os.environ.get("SUPABASE_PRODUCT_BUCKET", "products")
 
 
 # =====================================================
@@ -136,6 +146,11 @@ def init_database():
                 )
             """)
 
+            cur.execute("""
+                ALTER TABLE products
+                ADD COLUMN IF NOT EXISTS is_special BOOLEAN DEFAULT FALSE
+            """)
+
             # -----------------------------------------
             # ORDERS
             # -----------------------------------------
@@ -201,6 +216,35 @@ def init_database():
                     created_at TEXT NOT NULL
                 )
             """)
+
+
+            cur.execute(
+                "CREATE TABLE IF NOT EXISTS admin_users ("
+                "username TEXT PRIMARY KEY, "
+                "password_hash TEXT NOT NULL, "
+                "role TEXT NOT NULL, "
+                "created_at TEXT NOT NULL)"
+            )
+
+            admin_seeds = [
+                (os.environ.get("MASTER_USERNAME"),
+                 os.environ.get("MASTER_PASSWORD_HASH"), "master"),
+                (os.environ.get("ADMIN2_USERNAME"),
+                 os.environ.get("ADMIN2_PASSWORD_HASH"), "admin2")
+            ]
+
+            for username, password_hash, role in admin_seeds:
+                if username and password_hash:
+                    cur.execute(
+                        "INSERT INTO admin_users "
+                        "(username, password_hash, role, created_at) "
+                        "VALUES (%s, %s, %s, %s) "
+                        "ON CONFLICT (username) DO UPDATE SET "
+                        "password_hash = EXCLUDED.password_hash, "
+                        "role = EXCLUDED.role",
+                        (username, password_hash, role,
+                         datetime.utcnow().isoformat())
+                    )
 
         connection.commit()
 
@@ -302,6 +346,24 @@ def send_bale_message(text):
 # =====================================================
 # HOME / ADMIN
 # =====================================================
+
+
+@app.route("/<path:asset_path>")
+def serve_project_assets(asset_path):
+    import os
+
+    allowed_extensions = {
+        ".css", ".js", ".json", ".webmanifest",
+        ".woff", ".woff2", ".ttf", ".otf",
+        ".svg", ".png", ".jpg", ".jpeg",
+        ".webp", ".gif", ".ico"
+    }
+
+    if os.path.splitext(asset_path)[1].lower() not in allowed_extensions:
+        return jsonify({"success": False, "message": "Not found"}), 404
+
+    return send_from_directory(BASE_DIR, asset_path)
+
 
 @app.route("/")
 def home():
@@ -1538,9 +1600,13 @@ def admin_dashboard():
                     category,
                     description,
                     image,
-                    created_at
+                    created_at,
+                    is_special
 
                 FROM products
+
+                WHERE image IS NOT NULL
+                  AND TRIM(image) <> ''
 
                 ORDER BY created_at DESC
 
@@ -1566,7 +1632,9 @@ def admin_dashboard():
 
                     "image": row[6],
 
-                    "created_at": row[7]
+                    "created_at": row[7],
+
+                    "is_special": bool(row[8])
 
                 }
 
@@ -1882,9 +1950,11 @@ def admin_chat_reply():
 # SUPABASE STORAGE HELPERS
 # =====================================================
 
-def upload_to_supabase(file_storage, folder):
+def upload_to_supabase(file_storage, folder, bucket=None):
     if not SUPABASE_URL or not SUPABASE_KEY:
         raise RuntimeError("تنظیمات Supabase در Render کامل نیست.")
+
+    bucket_name = bucket or SUPABASE_BUCKET
 
     filename = file_storage.filename or "file"
     safe_name = "".join(
@@ -1895,19 +1965,23 @@ def upload_to_supabase(file_storage, folder):
 
     url = (
         f"{SUPABASE_URL}/storage/v1/object/"
-        f"{SUPABASE_BUCKET}/{path}"
+        f"{bucket_name}/{path}"
     )
 
     content_type = file_storage.mimetype or "application/octet-stream"
 
+    headers = {
+        "apikey": SUPABASE_KEY,
+        "Content-Type": content_type,
+        "x-upsert": "false"
+    }
+
+    if not SUPABASE_KEY.startswith(("sb_secret_", "sb_publishable_")):
+        headers["Authorization"] = f"Bearer {SUPABASE_KEY}"
+
     response = requests.post(
         url,
-        headers={
-            "Authorization": f"Bearer {SUPABASE_KEY}",
-            "apikey": SUPABASE_KEY,
-            "Content-Type": content_type,
-            "x-upsert": "false"
-        },
+        headers=headers,
         data=file_storage.stream,
         timeout=120
     )
@@ -1919,7 +1993,7 @@ def upload_to_supabase(file_storage, folder):
 
     return (
         f"{SUPABASE_URL}/storage/v1/object/public/"
-        f"{SUPABASE_BUCKET}/{path}"
+        f"{bucket_name}/{path}"
     )
 
 
@@ -2277,147 +2351,113 @@ def delete_video(video_id):
     methods=["POST"]
 )
 def add_product():
+    data = request.form if request.form else (request.get_json(silent=True) or {})
 
-    data = request.get_json(
-        silent=True
-    ) or {}
-
-    name = str(
-        data.get("name", "")
-    ).strip()
-
-    price = str(
-        data.get("price", "")
-    ).strip()
-
-    stock = str(
-        data.get("stock", "0")
-    ).strip()
-
-    category = str(
-        data.get("category", "")
-    ).strip()
-
-    description = str(
-        data.get("description", "")
-    ).strip()
-
-    image = str(
-        data.get("image", "")
-    ).strip()
+    name = str(data.get("name", "")).strip()
+    price = str(data.get("price", "")).strip()
+    stock = str(data.get("stock", "0")).strip()
+    category = str(data.get("category", "")).strip()
+    description = str(data.get("description", "")).strip()
+    is_special = str(data.get("is_special", "")).strip().lower() in {
+        "1", "true", "yes", "on"
+    }
 
     if not name or not price or not category:
-
         return jsonify({
-
             "success": False,
-
-            "message":
-            "نام، قیمت و دسته‌بندی محصول الزامی است."
-
+            "message": "نام، قیمت و دسته‌بندی محصول الزامی است."
         }), 400
 
+    image_file = request.files.get("image")
+    if not image_file or not image_file.filename:
+        return jsonify({
+            "success": False,
+            "message": "انتخاب تصویر محصول الزامی است."
+        }), 400
+
+    allowed_types = {
+        "image/jpeg", "image/png", "image/webp", "image/gif"
+    }
+    if image_file.mimetype not in allowed_types:
+        return jsonify({
+            "success": False,
+            "message": "فرمت تصویر باید JPG، PNG، WEBP یا GIF باشد."
+        }), 400
+
+    image_file.stream.seek(0, 2)
+    image_size = image_file.stream.tell()
+    image_file.stream.seek(0)
+
+    if image_size <= 0 or image_size > 8 * 1024 * 1024:
+        return jsonify({
+            "success": False,
+            "message": "حجم تصویر باید بیشتر از صفر و حداکثر ۸ مگابایت باشد."
+        }), 400
+
+    try:
+        image = upload_to_supabase(
+            image_file, "products", SUPABASE_PRODUCT_BUCKET
+        )
+    except Exception as e:
+        print("PRODUCT IMAGE UPLOAD ERROR:", e)
+        return jsonify({
+            "success": False,
+            "message": "آپلود تصویر محصول انجام نشد."
+        }), 502
+
     product = {
-
         "id": str(uuid.uuid4()),
-
         "name": name,
-
         "price": price,
-
         "stock": stock,
-
         "category": category,
-
         "description": description,
-
         "image": image,
-
-        "created_at": now()
-
+        "created_at": now(),
+        "is_special": is_special
     }
 
     connection = get_connection()
-
     try:
-
         with connection.cursor() as cur:
-
             cur.execute("""
-
                 INSERT INTO products
                 (
-                    id,
-                    name,
-                    price,
-                    stock,
-                    category,
-                    description,
-                    image,
-                    created_at
+                    id, name, price, stock, category,
+                    description, image, created_at, is_special
                 )
-
-                VALUES
-                (%s,%s,%s,%s,%s,%s,%s,%s)
-
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
             """, (
-
                 product["id"],
-
                 product["name"],
-
                 product["price"],
-
                 product["stock"],
-
                 product["category"],
-
                 product["description"],
-
                 product["image"],
-
-                product["created_at"]
-
+                product["created_at"],
+                product["is_special"]
             ))
-
         connection.commit()
 
     except Exception as e:
-
         connection.rollback()
-
-        print(
-            "PRODUCT SAVE ERROR:",
-            e
-        )
-
+        print("PRODUCT SAVE ERROR:", e)
         return jsonify({
-
             "success": False,
-
-            "message":
-            "ذخیره محصول انجام نشد."
-
+            "message": "ذخیره محصول انجام نشد."
         }), 500
 
     finally:
-
         connection.close()
 
     return jsonify({
-
         "success": True,
-
-        "message":
-        "محصول با موفقیت ثبت شد.",
-
-        "product":
-        product
-
+        "message": "محصول با موفقیت ثبت شد.",
+        "product": product
     })
 
 
-# =====================================================
 # PRODUCTS - GET
 # =====================================================
 
@@ -2443,7 +2483,8 @@ def get_products():
                     category,
                     description,
                     image,
-                    created_at
+                    created_at,
+                    is_special
 
                 FROM products
 
@@ -2471,7 +2512,9 @@ def get_products():
 
                     "image": row[6],
 
-                    "created_at": row[7]
+                    "created_at": row[7],
+
+                    "is_special": bool(row[8])
 
                 }
 
@@ -2503,137 +2546,97 @@ def get_products():
     methods=["PATCH"]
 )
 def update_product(product_id):
+    data = request.form if request.form else (request.get_json(silent=True) or {})
 
-    data = request.get_json(
-        silent=True
-    ) or {}
+    updates = {}
 
-    allowed_fields = [
+    for field in ("name", "price", "stock", "category", "description", "image"):
+        if field in data:
+            updates[field] = str(data[field]).strip()
 
-        "name",
-        "price",
-        "stock",
-        "category",
-        "description",
-        "image"
+    if "is_special" in data:
+        updates["is_special"] = str(data["is_special"]).strip().lower() in (
+            "1", "true", "yes", "on"
+        )
 
-    ]
+    image_file = request.files.get("image")
+    if image_file and image_file.filename:
+        allowed_types = {
+            "image/jpeg", "image/png", "image/webp", "image/gif"
+        }
+
+        if image_file.mimetype not in allowed_types:
+            return jsonify({
+                "success": False,
+                "message": "فرمت تصویر باید JPG، PNG، WEBP یا GIF باشد."
+            }), 400
+
+        image_file.stream.seek(0, 2)
+        image_size = image_file.stream.tell()
+        image_file.stream.seek(0)
+
+        if image_size <= 0 or image_size > 8 * 1024 * 1024:
+            return jsonify({
+                "success": False,
+                "message": "حجم تصویر باید بیشتر از صفر و حداکثر ۸ مگابایت باشد."
+            }), 400
+
+        try:
+            updates["image"] = upload_to_supabase(
+                image_file, "products", SUPABASE_PRODUCT_BUCKET
+            )
+        except Exception as e:
+            print("PRODUCT IMAGE UPDATE ERROR:", e)
+            return jsonify({
+                "success": False,
+                "message": "آپلود تصویر جدید انجام نشد."
+            }), 502
 
     connection = get_connection()
 
     try:
-
         with connection.cursor() as cur:
+            cur.execute(
+                "SELECT id FROM products WHERE id = %s LIMIT 1",
+                (product_id,)
+            )
 
-            cur.execute("""
-
-                SELECT id
-
-                FROM products
-
-                WHERE id = %s
-
-                LIMIT 1
-
-            """, (product_id,))
-
-            product = cur.fetchone()
-
-            if not product:
-
+            if not cur.fetchone():
                 return jsonify({
-
                     "success": False,
-
-                    "message":
-                    "محصول پیدا نشد."
-
+                    "message": "محصول پیدا نشد."
                 }), 404
 
-            updates = []
-
-            values = []
-
-            for field in allowed_fields:
-
-                if field in data:
-
-                    updates.append(
-                        f"{field} = %s"
-                    )
-
-                    values.append(
-                        str(
-                            data[field]
-                        ).strip()
-                    )
-
             if updates:
-
-                values.append(
-                    product_id
-                )
-
-                query = """
-
-                    UPDATE products
-
-                    SET
-                        {fields}
-
-                    WHERE id = %s
-
-                """.format(
-
-                    fields=", ".join(
-                        updates
-                    )
-
-                )
+                fields = ", ".join(f"{field} = %s" for field in updates)
+                values = list(updates.values())
+                values.append(product_id)
 
                 cur.execute(
-                    query,
+                    f"UPDATE products SET {fields} WHERE id = %s",
                     values
                 )
 
         connection.commit()
 
     except Exception as e:
-
         connection.rollback()
-
-        print(
-            "PRODUCT UPDATE ERROR:",
-            e
-        )
-
+        print("PRODUCT UPDATE ERROR:", e)
         return jsonify({
-
             "success": False,
-
-            "message":
-            "ذخیره تغییرات محصول انجام نشد."
-
+            "message": "ذخیره تغییرات محصول انجام نشد."
         }), 500
 
     finally:
-
         connection.close()
 
     return jsonify({
-
         "success": True,
-
-        "message":
-        "محصول ویرایش شد.",
-
-        "product_id":
-        product_id
-
+        "message": "محصول ویرایش شد.",
+        "product_id": product_id
     })
 
 
-# =====================================================
 # PRODUCTS - DELETE
 # =====================================================
 
@@ -3473,6 +3476,104 @@ def internal_error(error):
 # =====================================================
 # RUN
 # =====================================================
+
+
+
+@app.before_request
+def protect_admin_api():
+    if request.method == "OPTIONS":
+        return None
+
+    if not request.path.startswith("/api/admin/"):
+        return None
+
+    role = session.get("admin_role")
+
+    if role == "master":
+        return None
+
+    if role == "admin2":
+        path_parts = request.path.strip("/").split("/")
+        if request.path == "/api/admin/products" and request.method == "POST":
+            return None
+        if (
+            len(path_parts) == 4
+            and path_parts[:3] == ["api", "admin", "products"]
+            and request.method in ("PATCH", "DELETE")
+        ):
+            return None
+
+        return jsonify({"success": False,
+                        "error": "فقط بخش محصولات مجاز است."}), 403
+
+    return jsonify({"success": False,
+                    "error": "ابتدا وارد پنل شوید."}), 401
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def admin_login():
+    if not app.secret_key:
+        return jsonify({"success": False,
+                        "error": "تنظیمات امنیتی کامل نیست."}), 503
+
+    data = request.get_json(silent=True) or {}
+    username = str(data.get("username", "")).strip()
+    password = str(data.get("password", ""))
+
+    if not username or not password:
+        return jsonify({"success": False,
+                        "error": "نام کاربری و رمز را وارد کنید."}), 400
+
+    try:
+        with get_connection() as connection:
+            with connection.cursor() as cur:
+                cur.execute(
+                    "SELECT username, password_hash, role "
+                    "FROM admin_users WHERE username = %s",
+                    (username,)
+                )
+                user = cur.fetchone()
+    except Exception:
+        app.logger.exception("Admin login database error")
+        return jsonify({"success": False,
+                        "error": "خطای پایگاه داده."}), 500
+
+    if not user or not check_password_hash(user[1], password):
+        return jsonify({"success": False,
+                        "error": "نام کاربری یا رمز اشتباه است."}), 401
+
+    if user[2] not in ("master", "admin2"):
+        return jsonify({"success": False,
+                        "error": "نقش نامعتبر است."}), 403
+
+    session.clear()
+    session.permanent = True
+    session["admin_username"] = user[0]
+    session["admin_role"] = user[2]
+
+    return jsonify({"success": True,
+                    "username": user[0], "role": user[2]})
+
+
+@app.route("/api/auth/me", methods=["GET"])
+def admin_me():
+    if session.get("admin_role") not in ("master", "admin2"):
+        return jsonify({"success": False,
+                        "authenticated": False}), 401
+
+    return jsonify({
+        "success": True,
+        "authenticated": True,
+        "username": session.get("admin_username"),
+        "role": session.get("admin_role")
+    })
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def admin_logout():
+    session.clear()
+    return jsonify({"success": True})
+
 
 if __name__ == "__main__":
 

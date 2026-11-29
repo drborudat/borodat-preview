@@ -585,19 +585,33 @@ max-width:150px;
 
 <body>
 
-<header class="header">
+<div id="adminLogin" style="display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;background:#f4f7fa">
+  <form id="adminLoginForm" style="width:100%;max-width:390px;background:#fff;border:1px solid #e1e7ec;border-radius:14px;padding:28px;box-shadow:0 12px 35px #071b3114">
+    <div style="font-weight:800;font-size:22px;color:#071b31;text-align:center;margin-bottom:8px;direction:ltr">Dr <span style="color:#0879bd">Borodat</span></div>
+    <h2 style="font-size:17px;text-align:center;margin:12px 0 22px">ورود به پنل مدیریت</h2>
+    <label for="adminUsername">نام کاربری</label>
+    <input id="adminUsername" name="username" autocomplete="username" required style="display:block;width:100%;padding:13px;margin:8px 0 16px;border:1px solid #d8e0e8;border-radius:8px">
+    <label for="adminPassword">رمز عبور</label>
+    <input id="adminPassword" name="password" type="password" autocomplete="current-password" required style="display:block;width:100%;padding:13px;margin:8px 0 16px;border:1px solid #d8e0e8;border-radius:8px">
+    <button id="adminLoginButton" type="submit" style="width:100%;padding:13px;border:0;border-radius:8px;background:#0879bd;color:white;font-weight:bold">ورود</button>
+    <div id="adminLoginMessage" role="alert" style="color:#b42318;font-size:13px;margin-top:14px"></div>
+  </form>
+</div>
+
+<header class="header" style="display:none">
 
 <div class="logo">
 Dr <span>Borodat</span>
 </div>
 
-<div class="status" id="status">
-در حال اتصال...
+<div style="display:flex;align-items:center;gap:14px">
+<div class="status" id="status">در حال اتصال...</div>
+<button id="adminLogout" type="button" style="display:none;background:#173b5c;color:white;border:1px solid #54718a;border-radius:7px;padding:8px 13px;cursor:pointer">خروج</button>
 </div>
 
 </header>
 
-<main class="container">
+<main class="container" style="display:none">
 
 <div class="cards">
 
@@ -687,11 +701,23 @@ placeholder="دسته‌بندی"
 required
 >
 
+<label class="form-full">
+انتخاب تصویر محصول (حداکثر ۸ مگابایت)
 <input
-class="form-full"
 id="productImage"
-placeholder="آدرس تصویر محصول"
+type="file"
+accept="image/jpeg,image/png,image/webp,image/gif"
+required
 >
+</label>
+
+<label class="form-full">
+<input
+id="productIsSpecial"
+type="checkbox"
+>
+ نمایش در بخش محصولات ویژه
+</label>
 
 <textarea
 class="form-full"
@@ -935,12 +961,139 @@ onclick="sendReply()"
    API
 ===================================================== */
 
-const API_BASE = "https://borodat-panel.onrender.com";
+const API_BASE = "";
 
+
+
+/* =====================================================
+   ADMIN AUTHENTICATION
+===================================================== */
+
+let currentAdminRole = null;
+
+async function authRequest(path, options = {}) {
+    const response = await fetch(API_BASE + path, {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options,
+        headers: {
+            "Accept": "application/json",
+            ...(options.headers || {})
+        }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            data.error || data.message || "خطای ارتباط با سرور"
+        );
+    }
+
+    return data;
+}
+
+function showAdminLogin(message = "") {
+    document.getElementById("adminLogin").style.display = "flex";
+    document.querySelector(".header").style.display = "none";
+    document.querySelector(".container").style.display = "none";
+    document.getElementById("adminLoginMessage").textContent = message;
+}
+
+function activateAdmin(role, username) {
+    if (role !== "master" && role !== "admin2") {
+        throw new Error("سطح دسترسی معتبر نیست.");
+    }
+
+    currentAdminRole = role;
+
+    document.getElementById("adminLogin").style.display = "none";
+    document.querySelector(".header").style.display = "flex";
+    document.querySelector(".container").style.display = "block";
+    document.getElementById("adminLogout").style.display = "inline-block";
+
+    const status = document.getElementById("status");
+    status.textContent =
+        (role === "master" ? "مدیر کل: " : "مدیر محصولات: ") + username;
+
+    const panels = Array.from(document.querySelectorAll(".container > section.panel"));
+    const cards = document.querySelector(".container > .cards");
+
+    if (role === "admin2") {
+        if (cards) cards.style.display = "none";
+
+        panels.forEach((panel, index) => {
+            panel.style.display = (index === 1 || index === 2) ? "" : "none";
+        });
+
+        loadProductsOnly();
+    } else {
+        if (cards) cards.style.display = "";
+        panels.forEach(panel => panel.style.display = "");
+        loadDashboard();
+    }
+}
+
+async function initializeAdmin() {
+    showAdminLogin();
+
+    try {
+        const data = await authRequest("/api/auth/me");
+        if (data.authenticated) {
+            activateAdmin(data.role, data.username);
+        }
+    } catch (error) {
+        showAdminLogin();
+    }
+}
+
+document.getElementById("adminLoginForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("adminLoginButton");
+    const message = document.getElementById("adminLoginMessage");
+
+    button.disabled = true;
+    button.textContent = "در حال ورود...";
+    message.textContent = "";
+
+    try {
+        const data = await authRequest("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                username: document.getElementById("adminUsername").value.trim(),
+                password: document.getElementById("adminPassword").value
+            })
+        });
+
+        document.getElementById("adminPassword").value = "";
+        activateAdmin(data.role, data.username);
+    } catch (error) {
+        message.textContent = error.message || "ورود ناموفق بود.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "ورود";
+    }
+});
+
+document.getElementById("adminLogout").addEventListener("click", async function() {
+    try {
+        await authRequest("/api/auth/logout", { method: "POST" });
+    } catch (error) {
+        console.error("Logout error:", error);
+    }
+
+    currentAdminRole = null;
+    document.getElementById("adminLogout").style.display = "none";
+    document.getElementById("adminPassword").value = "";
+    showAdminLogin("از پنل خارج شدید.");
+});
 
 /* =====================================================
    DATA
 ===================================================== */
+
 
 let dashboardData = {
 requests:[],
@@ -997,6 +1150,7 @@ if(!response.ok){
 
 throw new Error(
 data.message ||
+data.error ||
 ("خطای سرور: " + response.status)
 );
 
@@ -2260,27 +2414,20 @@ document.getElementById("productMessage");
 const addButton =
 document.getElementById("addProductButton");
 
-const payload = {
+const payload = new FormData();
 
-name:
-document.getElementById("productName").value.trim(),
+payload.append("name", document.getElementById("productName").value.trim());
+payload.append("price", document.getElementById("productPrice").value.trim());
+payload.append("stock", document.getElementById("productStock").value.trim());
+payload.append("category", document.getElementById("productCategory").value.trim());
+payload.append("description", document.getElementById("productDescription").value.trim());
+payload.append("is_special", document.getElementById("productIsSpecial").checked ? "true" : "false");
 
-price:
-document.getElementById("productPrice").value.trim(),
-
-stock:
-document.getElementById("productStock").value.trim(),
-
-category:
-document.getElementById("productCategory").value.trim(),
-
-image:
-document.getElementById("productImage").value.trim(),
-
-description:
-document.getElementById("productDescription").value.trim()
-
-};
+const imageFile = document.getElementById("productImage").files[0];
+if (!imageFile) {
+    throw new Error("لطفاً تصویر محصول را انتخاب کنید.");
+}
+payload.append("image", imageFile);
 
 addButton.disabled = true;
 
@@ -2300,10 +2447,9 @@ api("/api/admin/products"),
 {
 method:"POST",
 headers:{
-"Content-Type":"application/json",
 "Accept":"application/json"
 },
-body:JSON.stringify(payload)
+body:payload
 }
 );
 
@@ -2455,142 +2601,112 @@ error.message ||
 
 async function editProduct(id){
 
-const product =
-dashboardData.products.find(
-item =>
-String(item.id) === String(id)
+const product = dashboardData.products.find(
+item => String(item.id) === String(id)
 );
 
-if(!product){
+if(!product) return;
 
+const name = prompt("نام محصول:", product.name || "");
+if(name === null) return;
+
+const price = prompt("قیمت:", product.price || "");
+if(price === null) return;
+
+const stock = prompt("موجودی:", product.stock || "0");
+if(stock === null) return;
+
+const category = prompt("دسته‌بندی:", product.category || "");
+if(category === null) return;
+
+const description = prompt("توضیحات محصول:", product.description || "");
+if(description === null) return;
+
+const isSpecialAnswer = prompt(
+"محصول ویژه باشد؟ برای بله 1 و برای خیر 0 وارد کنید:",
+product.is_special ? "1" : "0"
+);
+if(isSpecialAnswer === null) return;
+
+const imageInput = document.createElement("input");
+imageInput.type = "file";
+imageInput.accept = "image/jpeg,image/png,image/webp,image/gif";
+
+const imageFile = await new Promise(resolve => {
+imageInput.onchange = () => resolve(imageInput.files[0] || null);
+imageInput.click();
+});
+
+if(imageFile && imageFile.size > 8 * 1024 * 1024){
+alert("حجم تصویر نباید بیشتر از ۸ مگابایت باشد.");
 return;
-
 }
 
-const name =
-prompt(
-"نام محصول:",
-product.name || ""
+const payload = new FormData();
+payload.append("name", name.trim());
+payload.append("price", price.trim());
+payload.append("stock", stock.trim());
+payload.append("category", category.trim());
+payload.append("description", description.trim());
+payload.append(
+"is_special",
+["1", "true", "yes", "on"].includes(isSpecialAnswer.trim().toLowerCase())
+? "true" : "false"
 );
 
-if(name === null){
-
-return;
-
-}
-
-const price =
-prompt(
-"قیمت:",
-product.price || ""
-);
-
-if(price === null){
-
-return;
-
-}
-
-const stock =
-prompt(
-"موجودی:",
-product.stock || "0"
-);
-
-if(stock === null){
-
-return;
-
-}
-
-const category =
-prompt(
-"دسته‌بندی:",
-product.category || ""
-);
-
-if(category === null){
-
-return;
-
+if(imageFile){
+payload.append("image", imageFile);
 }
 
 try{
 
-const response =
-await fetch(
+const response = await fetch(
 api("/api/admin/products/" + encodeURIComponent(id)),
 {
 method:"PATCH",
 headers:{
-"Content-Type":"application/json",
 "Accept":"application/json"
 },
-body:JSON.stringify({
-
-name:name.trim(),
-
-price:price.trim(),
-
-stock:stock.trim(),
-
-category:category.trim()
-
-})
+body:payload
 }
 );
 
-const data =
-await readJson(response);
+const data = await readJson(response);
 
 if(!data || data.success !== true){
-
 throw new Error(
-data && data.message
-? data.message
-: "ویرایش ناموفق بود."
+data && data.message ? data.message : "ویرایش ناموفق بود."
 );
-
 }
 
-const index =
-dashboardData.products.findIndex(
-item =>
-String(item.id) === String(id)
+const index = dashboardData.products.findIndex(
+item => String(item.id) === String(id)
 );
 
 if(index !== -1){
-
 dashboardData.products[index] = {
-
 ...dashboardData.products[index],
-
 name:name.trim(),
-
 price:price.trim(),
-
 stock:stock.trim(),
-
-category:category.trim()
-
+category:category.trim(),
+description:description.trim(),
+is_special:["1", "true", "yes", "on"].includes(
+isSpecialAnswer.trim().toLowerCase()
+)
 };
 
+if(imageFile){
+await loadDashboard();
+return;
+}
 }
 
 renderProducts();
 
 }catch(error){
-
-console.error(
-"EDIT PRODUCT ERROR:",
-error
-);
-
-alert(
-error.message ||
-"ویرایش ناموفق بود."
-);
-
+console.error("EDIT PRODUCT ERROR:", error);
+alert(error.message || "ویرایش ناموفق بود.");
 }
 
 }
@@ -2768,9 +2884,7 @@ return String(value ?? "")
 document.addEventListener(
 "DOMContentLoaded",
 function(){
-
-loadDashboard();
-
+initializeAdmin();
 }
 );
 
