@@ -1440,3 +1440,10 @@ a,button,select{transition:background-color .18s,color .18s,border-color .18s,bo
   .mobile-menu a:hover{color:#fff;border-bottom-color:var(--blue)}
 }
 .hero-slider{width:100%!important;max-width:none!important}
+
+/* ---------- هدر: دکمه منو و سبد خرید هم‌رنگ هدر ---------- */
+.header .menu-btn,.header .cart{background:rgba(255,255,255,.08)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:10px!important;height:38px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:14px;line-height:1;box-shadow:none!important}
+.header .cart{width:38px;padding:0;font-size:16px}
+.header .menu-btn i,.header .cart i{color:#fff!important;font-size:15px}
+.header .menu-btn:hover,.header .cart:hover{background:rgba(255,255,255,.16)!important}
+.header .cart span{border:2px solid #0B1F3A;line-height:14px!important;top:-8px!important;left:-8px!important}
