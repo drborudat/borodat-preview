@@ -1449,7 +1449,7 @@ a,button,select{transition:background-color .18s,color .18s,border-color .18s,bo
 .header .cart span{border:2px solid #0B1F3A;line-height:14px!important;top:-8px!important;left:-8px!important}
 .retry-btn{margin-inline-start:8px;padding:4px 14px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font-size:13px}
 
-/* ---------- تایپوگرافی یکدست ---------- */
+/* ---------- تایپوگرافی یکدست (فقط اندازه و وزن؛ فونت و رنگ همان است) ---------- */
 body{font-weight:400;line-height:1.8;-webkit-font-smoothing:antialiased}
 .section-heading h2,.filter-area h3{font-weight:600!important;font-size:19px!important;line-height:1.6}
 @media(min-width:701px){.section-heading h2{font-size:21px!important}}
@@ -1473,4 +1473,12 @@ body{font-weight:400;line-height:1.8;-webkit-font-smoothing:antialiased}
   .hero-copy p{font-size:13px!important;line-height:1.7!important;margin-bottom:12px!important}
   .hero-copy .red-btn{font-size:13px!important;padding:.45em 1.3em!important;font-weight:600!important}
 }
-@media(min-width:701px){.hero-copy h1,.hero-copy h2{font-weight:600!important}}
+@media(min-width:701px){
+  .hero-copy h1,.hero-copy h2{font-weight:600!important}
+}
+
+/* ---------- پیام کوتاه «به سبد اضافه شد» ---------- */
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,12px);z-index:40;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 14px;background:#0B1F3A;color:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(11,31,58,.3);font-size:13px;line-height:1.6;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast button{border:0;background:transparent;color:#8fc5ff;font-size:13px;font-weight:600;white-space:nowrap;padding:0}
+@media(min-width:701px){.toast{bottom:24px}}

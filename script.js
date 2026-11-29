@@ -26,6 +26,7 @@ const $$=s=>document.querySelectorAll(s);
 document.addEventListener('click', event => {
   const overlay = document.getElementById('cartOverlay');
   if (!overlay) return;
+  if (event.target.closest('.product-card')) return;   // کلیک روی محصول هرگز سبد را باز نکند
 
   if (event.target.closest('.add-cart')) return;
 
@@ -253,6 +254,24 @@ function closeCart() {
   document.body.classList.remove('cart-open');
 }
 
+let toastTimer;
+function showToast(text) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.className = 'toast';
+    t.setAttribute('role', 'status');
+    document.body.appendChild(t);
+  }
+  t.innerHTML = '<span></span><button type="button">مشاهده سبد</button>';
+  t.firstChild.textContent = text;
+  t.lastChild.onclick = () => { t.classList.remove('show'); openCart(); };
+  requestAnimationFrame(() => t.classList.add('show'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
 $$('.add-cart').forEach(button => {
   button.addEventListener('click', event => {
     event.preventDefault();
@@ -275,7 +294,7 @@ $$('.add-cart').forEach(button => {
 
     saveCart();
     renderCart();
-
+    showToast(name + ' به سبد خرید اضافه شد');
   });
 });
 
@@ -817,6 +836,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 
       saveCart();
       renderCart();
+      showToast(name + ' به سبد خرید اضافه شد');
       return;
     }
 
