@@ -319,6 +319,9 @@ $('#cartItems').addEventListener('click', event => {
 $('.cart').addEventListener('click', openCart);
 
 $$('.bottom-nav a').forEach(link => {
+  if (link.textContent.includes('علاقه‌مندی')) {
+    link.addEventListener('click', event => { event.preventDefault(); openFavs(); });
+  }
   if (link.textContent.includes('سبد خرید')) {
     link.addEventListener('click', event => {
       event.preventDefault();
@@ -428,12 +431,91 @@ checkoutForm.addEventListener('submit', event => {
 
 renderCart();
 
-$$('.favorite').forEach(b=>{b.dataset.bound='1';b.onclick=()=>{
- b.classList.toggle('selected');
- b.innerHTML=b.classList.contains('selected')
- ?'<i class="fa-solid fa-heart"></i>'
- :'<i class="fa-regular fa-heart"></i>';
-}});
+/* علاقه‌مندی‌ها (ذخیره در خود گوشی) */
+const FAV_KEY = 'drBorudatFav';
+let favs = [];
+try {
+  const saved = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+  if (Array.isArray(saved)) favs = saved.filter(x => x && x.id && typeof x.name === 'string');
+} catch (_) { favs = []; }
+const saveFavs = () => { try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (_) {} };
+
+function favFromCard(card) {
+  const img = card.querySelector('.product-image img');
+  return {
+    id: card.dataset.productId || '',
+    name: card.dataset.productName || '',
+    price: Number(card.dataset.productPrice) || 0,
+    image: img ? img.getAttribute('src') : ''
+  };
+}
+
+function syncHearts() {
+  document.querySelectorAll('.product-card[data-product-id]').forEach(card => {
+    const btn = card.querySelector('.favorite');
+    if (!btn) return;
+    const on = favs.some(f => f.id === card.dataset.productId);
+    btn.classList.toggle('selected', on);
+    btn.innerHTML = on ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';
+  });
+}
+
+function renderFavs() {
+  const box = document.getElementById('favItems');
+  if (!box) return;
+  box.innerHTML = favs.map((f, i) => `
+    <article class="cart-row fav-row">
+      <div class="fav-main">
+        ${f.image ? '<img src="" alt="" data-i="' + i + '">' : ''}
+        <div>
+          <h3></h3>
+          <div class="cart-price">${f.price ? formatMoney(f.price) : 'تماس بگیرید'}</div>
+        </div>
+      </div>
+      <div class="cart-controls">
+        <button type="button" class="fav-add" data-fav-action="add" data-index="${i}" aria-label="افزودن به سبد"><i class="fa-solid fa-cart-shopping"></i></button>
+        <button type="button" class="cart-remove" data-fav-action="remove" data-index="${i}" aria-label="حذف">×</button>
+      </div>
+    </article>`).join('');
+  box.querySelectorAll('.fav-row').forEach((row, i) => {
+    row.querySelector('h3').textContent = favs[i].name;
+    const im = row.querySelector('img');
+    if (im) { im.src = favs[i].image; im.alt = favs[i].name; }
+  });
+  document.getElementById('favEmpty')?.classList.toggle('show', favs.length === 0);
+}
+
+function openFavs() { document.getElementById('favOverlay')?.classList.add('open'); document.body.classList.add('cart-open'); renderFavs(); }
+function closeFavs() { document.getElementById('favOverlay')?.classList.remove('open'); document.body.classList.remove('cart-open'); }
+
+document.addEventListener('click', event => {
+  const btn = event.target.closest('.favorite');
+  if (btn) {
+    const card = btn.closest('.product-card');
+    if (!card || !card.dataset.productId) return;
+    const item = favFromCard(card);
+    const i = favs.findIndex(f => f.id === item.id);
+    if (i >= 0) favs.splice(i, 1); else favs.push(item);
+    saveFavs(); syncHearts(); renderFavs();
+    return;
+  }
+  const act = event.target.closest('[data-fav-action]');
+  if (act) {
+    const f = favs[Number(act.dataset.index)];
+    if (!f) return;
+    if (act.dataset.favAction === 'remove') {
+      favs.splice(Number(act.dataset.index), 1);
+      saveFavs(); syncHearts(); renderFavs();
+    } else if (f.price > 0) {
+      const ex = cart.find(c => c.name === f.name && c.price === f.price);
+      if (ex) ex.qty += 1; else cart.push({ name: f.name, price: f.price, qty: 1 });
+      saveCart(); renderCart(); showToast(f.name + ' به سبد خرید اضافه شد');
+    }
+    return;
+  }
+  if (event.target.closest('#closeFav') || event.target === document.getElementById('favOverlay')) closeFavs();
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeFavs(); });
 
 $$('.tabs button').forEach(b=>b.onclick=()=>{
  $$('.tabs button').forEach(x=>x.classList.remove('active'));
@@ -451,6 +533,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   const categoryGrid = document.querySelector('.category-grid');
   const categoryFilter = document.getElementById('categoryFilter');
   const stockFilter = document.getElementById('stockFilter');
+  const brandFilter = document.getElementById('brandFilter');
   const blogTrack = document.getElementById('blogTrack');
 
   if (!featuredTrack || !latestTrack || !bestTrack) return;
@@ -579,13 +662,16 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
       return;
     }
     track.innerHTML = products.map(productCard).join('');
+    syncHearts();
   }
 
   function renderLatest() {
     const category = categoryFilter?.value || '';
     const stock = stockFilter?.value || '';
+    const brand = brandFilter?.value || '';
     let items = [...(latestProducts || homepageProducts)];
 
+    if (brand) items = items.filter(p => String(p.brand || '') === brand);
     if (category) items = items.filter(p => String(p.category || '') === category);
     if (stock === 'yes') items = items.filter(p => Number(latinDigits(p.stock)) > 0);
     if (stock === 'no') items = items.filter(p => !(Number(latinDigits(p.stock)) > 0));
@@ -646,6 +732,18 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
           }).join('')
         : '<p class="homepage-empty">هنوز دسته‌بندی فعالی در پنل ثبت نشده است.</p>';
     }
+  }
+
+  function renderBrands() {
+    if (!brandFilter) return;
+    const brands = [...new Set(
+      homepageProducts.map(p => String(p.brand || '').trim()).filter(Boolean)
+    )];
+    const selected = brandFilter.value;
+    brandFilter.hidden = brands.length === 0;   // تا وقتی برندی ثبت نشده، لیست برند نمایش داده نمی‌شود
+    brandFilter.innerHTML = '<option value="">همه برندها</option>' +
+      brands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+    if (brands.includes(selected)) brandFilter.value = selected;
   }
 
   function renderMagazine(posts) {
@@ -749,6 +847,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     }
 
     renderCategories();
+    renderBrands();
     renderLatest();
     updateBestTabs();
     renderBest();
@@ -849,14 +948,6 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   });
 
   document.addEventListener('click', event => {
-    const fav = event.target.closest('.favorite');
-    if (!fav || fav.dataset.bound) return;
-    fav.classList.toggle('selected');
-    fav.innerHTML = fav.classList.contains('selected')
-      ? '<i class="fa-solid fa-heart"></i>' : '<i class="fa-regular fa-heart"></i>';
-  });
-
-  document.addEventListener('click', event => {
     const tab = event.target.closest('.tabs button');
     if (!tab) return;
 
@@ -874,6 +965,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 
   categoryFilter?.addEventListener('change', renderLatest);
   stockFilter?.addEventListener('change', renderLatest);
+  brandFilter?.addEventListener('change', renderLatest);
 
   document.getElementById('filterBtn')?.addEventListener('click', event => {
     event.preventDefault();

@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B1F3A">
+<meta name="description" content="دکتر برودت؛ فروشگاه تخصصی قطعات، لوازم و تجهیزات کولر گازی. خرید قطعات کولر گازی، ابزار نصب و تعمیر و گاز مبرد در تهران‌پارس.">
+<link rel="canonical" href="https://drborudat.ir/">
+<link rel="icon" href="/icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:site_name" content="دکتر برودت">
+<meta property="og:title" content="دکتر برودت | فروشگاه تخصصی قطعات کولر گازی">
+<meta property="og:description" content="فروش تخصصی قطعات، لوازم و تجهیزات کولر گازی؛ همراه شما در انتخاب و تهیه محصولات مورد نیاز نصب، سرویس و تعمیر.">
+<meta property="og:url" content="https://drborudat.ir/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"دکتر برودت","url":"https://drborudat.ir/","description":"فروشگاه تخصصی قطعات، لوازم و تجهیزات کولر گازی","telephone":["+989197701790","+989120704028","+982177357498"],"sameAs":["https://instagram.com/dr_borudat"],"address":{"@type":"PostalAddress","streetAddress":"تهرانپارس، خیابان ۲۰ متری همای غربی، خیابان شهید موسی رمضانی فعال، پلاک ۱۷","addressLocality":"تهران","addressCountry":"IR"}}</script>
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 
@@ -56,7 +66,7 @@
   <h3>فیلتر محصولات</h3>
   <div class="filter-row">
     <select id="categoryFilter"><option value="">همه دسته‌بندی‌ها</option><option>قطعات کولر گازی</option><option>ابزار نصب</option><option>گاز مبرد</option><option>قطعات الکترونیکی</option></select>
-    <select id="brandFilter"><option value="">برند محصول</option><option>عمومی</option><option>گری</option><option>ال جی</option><option>سامسونگ</option></select>
+    <select id="brandFilter" hidden><option value="">همه برندها</option></select>
     <select id="stockFilter"><option value="">وضعیت موجودی</option><option value="yes">موجود</option><option value="no">ناموجود</option></select>
     <button class="filter-btn" id="filterBtn">فیلتر</button>
   </div>
@@ -133,7 +143,7 @@
       <a href="/shipping.html">شرایط ارسال سفارش</a>
       <a href="/returns.html">ضمانت و مرجوعی</a>
       <a href="/privacy.html">حریم خصوصی</a>
-      <a href="#">پیگیری سفارش</a>
+      <a href="/track.html">پیگیری سفارش</a>
     </div>
     <div class="footer-contact">
       <h3>ارتباط با ما</h3>
@@ -150,6 +160,7 @@
     <b dir="ltr">DB</b>
     <p>تخصصی در لوازم کولر گازی</p>
   </div>
+  <div class="enamad-slot" id="enamadSlot"></div>
   <div class="copyright">© ۱۴۰۵ تمام حقوق این وب‌سایت متعلق به دکتر برودت است.</div>
 </footer>
 
@@ -211,14 +222,25 @@
   </section>
 </div>
 
+<div class="cart-overlay" id="favOverlay">
+  <section class="cart-drawer" role="dialog" aria-modal="true">
+    <div class="cart-head">
+      <h2>علاقه‌مندی‌ها</h2>
+      <button type="button" id="closeFav" aria-label="بستن">×</button>
+    </div>
+    <div class="cart-items" id="favItems"></div>
+    <div class="cart-empty" id="favEmpty">هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌اید.</div>
+  </section>
+</div>
+
 <nav class="bottom-nav">
-  <a href="#"><i class="fa-regular fa-user"></i><small>حساب کاربری من</small></a>
+  <a href="#footer"><i class="fa-solid fa-phone"></i><small>تماس با ما</small></a>
   <a href="#" class="bn-cart"><i class="fa-solid fa-cart-shopping"></i><em id="bnCount" hidden>۰</em><small>سبد خرید</small></a>
-  <a href="#"><i class="fa-regular fa-heart"></i><small>علاقه‌مندی</small></a>
+  <a href="#" class="bn-fav"><i class="fa-regular fa-heart"></i><small>علاقه‌مندی</small></a>
   <a href="#home" class="active" aria-current="page"><i class="fa-solid fa-store"></i><small>فروشگاه</small></a>
 </nav>
 <button class="back-top" id="backTop"><i class="fa-solid fa-chevron-up"></i></button>
-<script src="script.js?v=18"></script>
+<script src="script.js?v=19"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
