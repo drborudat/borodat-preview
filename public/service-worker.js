@@ -1,8 +1,9 @@
-const CACHE_NAME = "dr-borudat-v7";
+const CACHE_NAME = "dr-borudat-v8";
+
 const CORE_FILES = [
   "/",
-  "/style.css",
-  "/script.js",
+  "/style.css?v=16",
+  "/script.js?v=16",
   "/manifest.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png"
@@ -19,12 +20,9 @@ self.addEventListener("install", event => {
 
           if (response.ok) {
             await cache.put(file, response);
-            console.log("[PWA] Cached:", file);
-          } else {
-            console.error("[PWA] HTTP error:", file, response.status);
           }
         } catch (error) {
-          console.error("[PWA] Fetch failed:", file, error);
+          console.error("[PWA] Precache failed:", file, error);
         }
       }
 
@@ -40,7 +38,9 @@ self.addEventListener("activate", event => {
 
       await Promise.all(
         keys
-          .filter(key => key.startsWith("dr-borudat-") && key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("dr-borudat-") && key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
       );
 
@@ -53,25 +53,60 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== "GET" || url.origin !== self.location.origin) {
+  if (
+    request.method !== "GET" ||
+    url.origin !== self.location.origin
+  ) {
     return;
   }
 
+  // صفحات HTML: ابتدا شبکه، سپس نسخه ذخیره‌شده
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put("/", copy));
-        }
-        return response;
-      }).catch(async () => {
-        return (await caches.match("/")) || Response.error();
-      })
+      fetch(request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put("/", copy);
+            });
+          }
+          return response;
+        })
+        .catch(async () => {
+          return (
+            await caches.match(request) ||
+            await caches.match("/")
+          );
+        })
     );
     return;
   }
 
+  // فایل‌های CSS و JavaScript: ابتدا شبکه
+  if (
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js")
+  ) {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(request, copy);
+            });
+          }
+          return response;
+        })
+        .catch(async () => {
+          return await caches.match(request) || Response.error();
+        })
+    );
+    return;
+  }
+
+  // سایر فایل‌ها: ابتدا کش
   event.respondWith(
     caches.match(request).then(cached => {
       if (cached) return cached;
@@ -79,7 +114,9 @@ self.addEventListener("fetch", event => {
       return fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(request, copy);
+          });
         }
         return response;
       });
