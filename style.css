@@ -1564,3 +1564,6 @@ body.search-open{overflow:hidden}
 .active-filter{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 var(--pad,16px) 12px;padding:10px 14px;border:1px solid #e4e7ec;border-radius:12px;background:#f9fafb;font-size:13.5px;color:#344054}
 .active-filter[hidden]{display:none}
 .active-filter button{background:transparent;border:0;color:#1d63d6;font:inherit;cursor:pointer}
+
+/* search button spacing */
+.header .search-btn{margin-inline-start:0!important;margin-inline-end:10px!important}
