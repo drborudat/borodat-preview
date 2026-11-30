@@ -8,3 +8,5 @@ __pycache__/
 panel-*
 drb-*
 *contact-sheet*
+*.backup*
+*.bak
