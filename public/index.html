@@ -22,13 +22,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 
 <header class="header">
   <button class="menu-btn" id="menuBtn" aria-label="منو"><i class="fa-solid fa-bars"></i></button>
   <a href="#" class="logo"><span class="logo-caption"><span class="logo-name">دکتر برودت</span><small>تخصصی در لوازم کولر گازی</small></span></a>
+  <button class="search-btn" id="searchBtn" type="button" aria-label="جستجو"><i class="fa-solid fa-magnifying-glass"></i></button>
   <button class="cart" type="button" onclick="document.getElementById('cartOverlay').classList.add('open');document.body.classList.add('cart-open')"><i class="fa-solid fa-cart-shopping"></i><span id="cartCount" hidden>۰</span></button>
 </header>
 
@@ -62,16 +63,6 @@
   </div>
 </section>
 
-<section class="filter-area">
-  <h3>فیلتر محصولات</h3>
-  <div class="filter-row">
-    <select id="categoryFilter"><option value="">همه دسته‌بندی‌ها</option><option>قطعات کولر گازی</option><option>ابزار نصب</option><option>گاز مبرد</option><option>قطعات الکترونیکی</option></select>
-    <select id="brandFilter" hidden><option value="">همه برندها</option></select>
-    <select id="stockFilter"><option value="">وضعیت موجودی</option><option value="yes">موجود</option><option value="no">ناموجود</option></select>
-    <button class="filter-btn" id="filterBtn">فیلتر</button>
-  </div>
-</section>
-
 <section class="featured">
   <div class="section-heading light-heading"><h2>محصولات ویژه</h2></div>
   <div class="product-track" id="featuredTrack">
@@ -90,6 +81,7 @@
 
 <section class="products-section" id="latest">
   <div class="section-heading"><h2>جدیدترین محصولات</h2><div class="section-arrows"><button data-scroll="latestTrack" data-dir="-1"><i class="fa-solid fa-chevron-right"></i></button><button data-scroll="latestTrack" data-dir="1"><i class="fa-solid fa-chevron-left"></i></button></div></div>
+  <div class="active-filter" id="activeFilter" hidden></div>
   <div class="product-track light-track" id="latestTrack">
     <p class="homepage-empty">در حال بارگذاری...</p>
   </div>
@@ -212,6 +204,16 @@
   </section>
 </div>
 
+<div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel">
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input id="searchInput" type="search" placeholder="جستجوی محصول، مثلاً کمپرسور یا برد…" autocomplete="off">
+      <button type="button" id="closeSearch" aria-label="بستن"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
 <div class="cart-overlay" id="favOverlay">
   <section class="cart-drawer" role="dialog" aria-modal="true">
     <div class="cart-head">
@@ -230,7 +232,7 @@
   <a href="#home" class="active" aria-current="page"><i class="fa-solid fa-store"></i><small>فروشگاه</small></a>
 </nav>
 <button class="back-top" id="backTop"><i class="fa-solid fa-chevron-up"></i></button>
-<script src="script.js?v=20"></script>
+<script src="script.js?v=21"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

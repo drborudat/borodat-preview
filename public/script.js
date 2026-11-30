@@ -543,6 +543,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   let panelCategories = null;
   let bestSections = {};
   let bestMode = 'bestseller';
+  let activeCategory = '';
 
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -666,7 +667,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   }
 
   function renderLatest() {
-    const category = categoryFilter?.value || '';
+    const category = activeCategory || categoryFilter?.value || '';
     const stock = stockFilter?.value || '';
     const brand = brandFilter?.value || '';
     let items = [...(latestProducts || homepageProducts)];
@@ -677,6 +678,13 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     if (stock === 'no') items = items.filter(p => !(Number(latinDigits(p.stock)) > 0));
 
     renderTrack(latestTrack, items, 'محصولی با این مشخصات پیدا نشد.');
+    const chip = document.getElementById('activeFilter');
+    if (chip) {
+      chip.hidden = !activeCategory;
+      chip.innerHTML = activeCategory
+        ? `<span>دسته‌بندی: ${esc(activeCategory)}</span><button type="button" data-clear-category>نمایش همه ✕</button>`
+        : '';
+    }
   }
 
   function renderBest() {
@@ -942,6 +950,7 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     const categoryLink = event.target.closest('[data-home-category]');
     if (categoryLink) {
       const category = categoryLink.dataset.homeCategory;
+      activeCategory = category;
       if (categoryFilter) categoryFilter.value = category;
       renderLatest();
     }
@@ -962,6 +971,66 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
     updateBestTabs();
     renderBest();
   });
+
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-clear-category]')) {
+      activeCategory = '';
+      renderLatest();
+    }
+  });
+
+  // ----- search -----
+  const searchOverlay = document.getElementById('searchOverlay');
+  const searchInput = document.getElementById('searchInput');
+  const searchResults = document.getElementById('searchResults');
+  const normFa = v => latinDigits(String(v ?? '')).toLowerCase()
+    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[\u200c\s]+/g, ' ').trim();
+
+  function allProducts() {
+    const map = new Map();
+    const add = list => (list || []).forEach(p => {
+      if (p && p.id != null && String(p.name || '').trim() && !map.has(String(p.id))) map.set(String(p.id), p);
+    });
+    add(homepageProducts);
+    add(latestProducts);
+    Object.values(bestSections || {}).forEach(sec => add(sec && sec.products));
+    return [...map.values()];
+  }
+
+  function runSearch() {
+    const q = normFa(searchInput.value);
+    if (!q) {
+      searchResults.innerHTML = '<p class="homepage-empty">نام محصول یا دسته‌بندی را بنویسید.</p>';
+      return;
+    }
+    const words = q.split(' ');
+    const found = allProducts().filter(p => {
+      const hay = normFa([p.name, p.category, p.brand].join(' '));
+      return words.every(w => hay.includes(w));
+    });
+    searchResults.innerHTML = found.length
+      ? `<div class="search-grid">${found.map(productCard).join('')}</div>`
+      : '<p class="homepage-empty">محصولی با این نام پیدا نشد. می‌توانید از «تماس با ما» سؤال کنید.</p>';
+    syncHearts();
+  }
+
+  function openSearch() {
+    if (!searchOverlay) return;
+    searchOverlay.hidden = false;
+    document.body.classList.add('search-open');
+    runSearch();
+    setTimeout(() => searchInput.focus(), 50);
+  }
+  function closeSearch() {
+    if (!searchOverlay) return;
+    searchOverlay.hidden = true;
+    document.body.classList.remove('search-open');
+  }
+  document.getElementById('searchBtn')?.addEventListener('click', openSearch);
+  document.getElementById('closeSearch')?.addEventListener('click', closeSearch);
+  searchOverlay?.addEventListener('click', e => { if (e.target === searchOverlay) closeSearch(); });
+  searchInput?.addEventListener('input', runSearch);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSearch(); });
 
   categoryFilter?.addEventListener('change', renderLatest);
   stockFilter?.addEventListener('change', renderLatest);
