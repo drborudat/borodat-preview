@@ -1504,44 +1504,16 @@ body{font-weight:400;line-height:1.8;-webkit-font-smoothing:antialiased}
 @media(min-width:701px){.filter-row:has(#brandFilter[hidden]){grid-template-columns:repeat(2,1fr) 130px!important;grid-template-areas:"category stock button"!important}}
 #brandFilter{grid-area:brand}
 
-
-/* اصلاح اندازه دکمه‌های هدر */
-@media(max-width:1023px){
-  .header .menu-btn,
-  .header .cart{
-    width:34px!important;
-    height:34px!important;
-    min-width:34px!important;
-    padding:0!important;
-    border-radius:9px!important;
-    font-size:14px!important;
-  }
-  .header .menu-btn i,
-  .header .cart i{
-    font-size:14px!important;
-  }
-  .header .menu-btn{
-    gap:0!important;
-  }
-}
-
-/* قرارگیری آیکون برف در کنار نشان DB */
-footer .trust{
-  text-align:center;
-}
-footer .trust-icon{
-  display:inline-block!important;
-  vertical-align:middle!important;
-  width:22px!important;
-  height:22px!important;
-  margin:0 0 0 7px!important;
-}
-footer .trust b{
-  display:inline-block!important;
-  vertical-align:middle!important;
-  margin:0!important;
-}
-footer .trust p{
-  display:block;
-  margin-top:7px!important;
-}
+/* ===== legal / info pages ===== */
+.info-page.legal{max-width:760px}
+.legal-sub{color:#667085;margin:-6px 0 28px!important}
+.info-page.legal section{padding:20px 0;border-top:1px solid var(--line,#e4e7ec)}
+.info-page.legal h2{font-size:16px;font-weight:600;margin:0 0 10px;color:#0B1F3A}
+.info-page.legal a{color:#0B1F3A;text-decoration:underline;text-underline-offset:3px}
+.legal-list{margin:0 0 12px;padding:0 20px 0 0;color:#475467;font-size:14.5px;line-height:2}
+.legal-list b{color:#101828;font-weight:600}
+.legal-contact{margin-top:24px;padding:20px;border:1px solid var(--line,#e4e7ec);border-radius:var(--r,14px);background:#f9fafb}
+.legal-contact ul{list-style:none;margin:0;padding:0}
+.legal-contact li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14.5px;color:#475467}
+.legal-contact i{width:18px;color:#667085;text-align:center}
+.footer-hours{display:flex;gap:8px;align-items:center;font-size:13px;opacity:.85;padding:4px 0}
