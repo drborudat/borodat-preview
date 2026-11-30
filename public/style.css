@@ -1529,3 +1529,12 @@ body{font-weight:400;line-height:1.8;-webkit-font-smoothing:antialiased}
   .hero-copy .red-btn{font-size:12.5px!important;padding:.4em 1.2em!important}
   .hero-dots{bottom:8px!important}
 }
+
+/* ===== minimal header buttons + footer logo ===== */
+.header .menu-btn,.header .cart{width:34px!important;height:34px!important;padding:0!important;border-radius:9px!important;border-color:rgba(255,255,255,.16)!important;background:rgba(255,255,255,.05)!important}
+.header .menu-btn i,.header .cart i{font-size:13px!important}
+.header .cart{font-size:13px!important}
+.header .cart span{top:-6px!important;left:-6px!important}
+.trust-logo{display:flex;align-items:center;justify-content:center;gap:8px}
+.trust-logo b{margin:0!important;font-size:18px!important;letter-spacing:1.5px}
+.trust-logo .trust-icon{margin:0!important;width:22px;height:22px}
