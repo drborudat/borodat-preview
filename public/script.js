@@ -1065,3 +1065,45 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   window.addEventListener('load', sync);
   sync(); setTimeout(sync, 800); setTimeout(sync, 2500);
 })();
+
+
+// ===== interactive AC parts explorer =====
+(function () {
+  const fig = document.getElementById('explorerFigure');
+  const info = document.getElementById('explorerInfo');
+  if (!fig || !info) return;
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const PARTS = [
+    { name: 'فن (پروانه)', x: 35, y: 43, cat: 'قطعات کولر گازی',
+      text: 'هوا را از روی کندانسور عبور می‌دهد تا گرمای گاز مبرد به بیرون منتقل شود.' },
+    { name: 'کندانسور', x: 38, y: 24, cat: 'قطعات کولر گازی',
+      text: 'مبدل حرارتی با لوله‌های مسی و پره‌های آلومینیومی که گاز داغ را خنک می‌کند و به مایع تبدیل می‌کند.' },
+    { name: 'کمپرسور', x: 60, y: 52, cat: 'قطعات کولر گازی',
+      text: 'قلب کولر گازی؛ گاز مبرد را فشرده می‌کند و آن را در مدار به گردش درمی‌آورد.' },
+    { name: 'آکومولاتور', x: 67, y: 60, cat: 'قطعات کولر گازی',
+      text: 'مایع مبرد را از گاز جدا می‌کند تا فقط گاز وارد کمپرسور شود و به آن آسیب نرسد.' },
+    { name: 'برد الکترونیکی', x: 71, y: 30, cat: 'قطعات الکترونیکی',
+      text: 'مغز کنترل کولر؛ فرمان کمپرسور و فن را بر اساس دمای تنظیم‌شده مدیریت می‌کند.' },
+    { name: 'خازن', x: 76, y: 44, cat: 'قطعات الکترونیکی',
+      text: 'به راه‌اندازی و کار پایدار موتور کمپرسور و فن کمک می‌کند.' },
+    { name: 'لوله‌های مسی', x: 65, y: 38, cat: 'گاز مبرد',
+      text: 'مسیر گردش گاز مبرد بین کمپرسور، کندانسور و واحد داخلی را می‌سازند.' },
+    { name: 'شیرهای سرویس', x: 88, y: 66, cat: 'گاز مبرد',
+      text: 'محل اتصال لوله‌های واحد داخلی به واحد بیرونی و دسترسی برای شارژ گاز.' }
+  ];
+  fig.insertAdjacentHTML('beforeend', PARTS.map((p, i) =>
+    `<button type="button" class="hotspot" data-i="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.name)}"><span></span></button>`
+  ).join(''));
+  const first = info.innerHTML;
+  function show(i) {
+    const p = PARTS[i];
+    fig.querySelectorAll('.hotspot').forEach(h => h.classList.toggle('active', Number(h.dataset.i) === i));
+    info.innerHTML = `<b>${esc(p.name)}</b><p>${esc(p.text)}</p>` +
+      `<a href="#latest" class="explorer-link" data-home-category="${esc(p.cat)}">مشاهده محصولات «${esc(p.cat)}»</a>`;
+  }
+  fig.addEventListener('click', e => {
+    const h = e.target.closest('.hotspot');
+    if (h) show(Number(h.dataset.i));
+  });
+  info.dataset.first = first;
+})();
