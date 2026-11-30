@@ -1538,3 +1538,6 @@ body{font-weight:400;line-height:1.8;-webkit-font-smoothing:antialiased}
 .trust-logo{display:flex;align-items:center;justify-content:center;gap:8px}
 .trust-logo b{margin:0!important;font-size:18px!important;letter-spacing:1.5px}
 .trust-logo .trust-icon{margin:0!important;width:22px;height:22px}
+
+/* ===== square product images (1:1) ===== */
+.product-card .product-image{aspect-ratio:1/1!important}
