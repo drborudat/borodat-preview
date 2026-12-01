@@ -1065,3 +1065,57 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
   window.addEventListener('load', sync);
   sync(); setTimeout(sync, 800); setTimeout(sync, 2500);
 })();
+
+// ===== AC outdoor unit: opens by itself, tap a part =====
+(function () {
+  const st = document.getElementById('acStage');
+  const info = document.getElementById('explorerInfo');
+  if (!st || !info) return;
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // x,y = center (%), rx,ry = radius (%) on the open image
+  const P = [
+    { n: 'درپوش بالایی', x: 51, y: 12, rx: 27, ry: 6, c: 'قطعات کولر گازی', t: 'بالای واحد بیرونی را می‌پوشاند و قطعات داخلی را از باران و گرد و غبار محافظت می‌کند.' },
+    { n: 'پنل جلو و گریل فن', x: 14, y: 50, rx: 13, ry: 27, c: 'قطعات کولر گازی', t: 'جلوی فن را می‌گیرد؛ هوا از آن عبور می‌کند و از برخورد دست و جسم به پره‌های فن جلوگیری می‌کند.' },
+    { n: 'فن (پروانه)', x: 36, y: 48, rx: 9, ry: 14, c: 'قطعات کولر گازی', t: 'هوا را از روی کندانسور عبور می‌دهد تا گرمای گاز مبرد به بیرون منتقل شود.' },
+    { n: 'کندانسور', x: 47, y: 43, rx: 5.5, ry: 26, c: 'قطعات کولر گازی', t: 'مبدل حرارتی با لوله‌های مسی و پره‌های آلومینیومی که گاز داغ را خنک می‌کند و به مایع تبدیل می‌کند.' },
+    { n: 'برد الکترونیکی', x: 73, y: 31, rx: 8, ry: 8, c: 'قطعات الکترونیکی', t: 'مغز کنترل کولر؛ فرمان کمپرسور و فن را بر اساس دمای تنظیم‌شده مدیریت می‌کند.' },
+    { n: 'خازن', x: 76, y: 42, rx: 4, ry: 6, c: 'قطعات الکترونیکی', t: 'به راه‌اندازی و کار پایدار موتور کمپرسور و فن کمک می‌کند.' },
+    { n: 'کمپرسور', x: 59, y: 52, rx: 6, ry: 14, c: 'قطعات کولر گازی', t: 'قلب کولر گازی؛ گاز مبرد را فشرده می‌کند و آن را در مدار به گردش درمی‌آورد.' },
+    { n: 'آکومولاتور', x: 68, y: 58, rx: 4.5, ry: 6, c: 'قطعات کولر گازی', t: 'مایع مبرد را از گاز جدا می‌کند تا فقط گاز وارد کمپرسور شود و به آن آسیب نرسد.' },
+    { n: 'لوله‌های مسی', x: 71, y: 51, rx: 4, ry: 9, c: 'گاز مبرد', t: 'مسیر گردش گاز مبرد بین کمپرسور، کندانسور و واحد داخلی را می‌سازند.' },
+    { n: 'شیرهای سرویس', x: 87, y: 60, rx: 4, ry: 9, c: 'گاز مبرد', t: 'محل اتصال لوله‌های واحد داخلی به واحد بیرونی و دسترسی برای شارژ گاز.' },
+    { n: 'پنل کناری', x: 93.5, y: 49, rx: 5, ry: 22, c: 'قطعات کولر گازی', t: 'کنار واحد را می‌پوشاند و شیرهای سرویس و برد را محافظت می‌کند.' },
+    { n: 'شاسی و پایه', x: 65, y: 78, rx: 15, ry: 4, c: 'قطعات کولر گازی', t: 'تمام قطعات روی این پایه محکم می‌شوند و واحد با آن روی دیوار یا زمین نصب می‌شود.' }
+  ];
+  const first = info.innerHTML;
+  let open = false, timer = null, hold = false, vis = false;
+  const set = o => { open = o; st.classList.toggle('open', o); };
+  function loop() {
+    clearTimeout(timer);
+    if (hold || !vis) return;
+    timer = setTimeout(() => { set(!open); loop(); }, open ? 8000 : 3000);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => {
+      vis = es[0].isIntersecting;
+      if (vis && !hold && !open) timer = setTimeout(() => { set(true); loop(); }, 1200);
+      else if (vis) loop(); else clearTimeout(timer);
+    }, { threshold: 0.4 }).observe(st);
+  } else { vis = true; set(true); }
+  st.addEventListener('click', e => {
+    const b = st.getBoundingClientRect();
+    const X = (e.clientX - b.left) / b.width * 100, Y = (e.clientY - b.top) / b.height * 100;
+    hold = true; clearTimeout(timer);
+    timer = setTimeout(() => { hold = false; loop(); }, 14000);
+    if (!open) { set(true); return; }
+    let best = null, area = 1e9;
+    P.forEach(p => {
+      const d = ((X - p.x) / p.rx) ** 2 + ((Y - p.y) / p.ry) ** 2;
+      if (d <= 1 && p.rx * p.ry < area) { area = p.rx * p.ry; best = p; }
+    });
+    if (best) {
+      info.innerHTML = `<b>${esc(best.n)}</b><p>${esc(best.t)}</p>` +
+        `<a href="#latest" class="explorer-link" data-home-category="${esc(best.c)}">مشاهده محصولات «${esc(best.c)}»</a>`;
+    } else { info.innerHTML = first; set(false); }
+  });
+})();
