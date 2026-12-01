@@ -1639,12 +1639,3 @@ body.search-open{overflow:hidden}
 .ac-stage.open .ac-l1{transition-delay:0s}
 .ac-stage:not(.open) .ac-l1{transition-delay:.25s}
 @media(prefers-reduced-motion:reduce){.ac-piece{transition:none}}
-
-/* outdoor unit: closed <-> open dissolve */
-.explorer{padding-block:6px}
-.ac-stage{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:1/1;-webkit-tap-highlight-color:transparent;-webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 60%,transparent 100%)}
-.ac-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;transition:opacity 2s ease}
-.ac-stage .ac-open{opacity:0}
-.ac-stage.open .ac-open{opacity:1}
-.ac-stage.open .ac-closed{opacity:0}
-@media(prefers-reduced-motion:reduce){.ac-stage img{transition:none}}
