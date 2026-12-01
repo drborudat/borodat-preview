@@ -208,7 +208,7 @@ const normalizeDigits = value => String(value)
   .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 
 const readPrice = value => Math.round((Number(normalizeDigits(value).replace(/[^\d]/g, '')) || 0) / 10);
-const formatMoney = value => Math.round(value * 10).toLocaleString('fa-IR') + ' ریال';
+const formatMoney = value => Math.round(value).toLocaleString('fa-IR') + ' تومان';
 
 function saveCart() {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
@@ -561,8 +561,8 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 
   const faDigits = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
   const rialText = value =>
-    faDigits(String(Math.round(toman(value) * 10)).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) +
-    ' <span class="unit">ریال</span>';
+    faDigits(String(Math.round(toman(value))).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')) +
+    ' <span class="unit">تومان</span>';
 
   const cleanText = value =>
     String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
