@@ -1067,69 +1067,37 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 })();
 
 
-// ===== interactive AC parts explorer =====
+// ===== compressor explorer =====
 (function () {
-  const fig = document.getElementById('explorerFigure');
-  const info = document.getElementById('explorerInfo');
-  if (!fig || !info) return;
+  const sf = document.getElementById('subFig');
+  const dots = document.getElementById('subDots');
+  const subInfo = document.getElementById('subInfo');
+  const closeB = document.getElementById('subClose');
+  if (!sf || !dots || !subInfo || !closeB) return;
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const PARTS = [
-    { name: 'فن (پروانه)', x: 35, y: 43, cat: 'قطعات کولر گازی',
-      text: 'هوا را از روی کندانسور عبور می‌دهد تا گرمای گاز مبرد به بیرون منتقل شود.' },
-    { name: 'کندانسور', x: 38, y: 24, cat: 'قطعات کولر گازی',
-      text: 'مبدل حرارتی با لوله‌های مسی و پره‌های آلومینیومی که گاز داغ را خنک می‌کند و به مایع تبدیل می‌کند.' },
-    { name: 'کمپرسور', x: 60, y: 52, cat: 'قطعات کولر گازی', view: {"spots": [{"name": "ترمینال برق", "x": 43.0, "y": 7.7, "text": "محل ورود برق به موتور کمپرسور؛ سیم‌های برق به همین قسمت وصل می‌شوند."}, {"name": "لولهٔ خروجی (دیسچارج)", "x": 71.1, "y": 6.7, "text": "گاز مبرد فشرده‌شده و داغ از این لوله به سمت کندانسور می‌رود."}, {"name": "درپوش بالایی", "x": 53.9, "y": 16.0, "text": "بالای پوسته را می‌بندد و ترمینال و اتصالات را نگه می‌دارد."}, {"name": "استاتور (سیم‌پیچ موتور)", "x": 60.9, "y": 26.8, "text": "بخش ثابت موتور الکتریکی؛ با عبور جریان میدان مغناطیسی می‌سازد و رتور را می‌چرخاند."}, {"name": "رتور و شافت", "x": 48.8, "y": 39.7, "text": "بخش گردان موتور و محوری که حرکت را به پمپ کمپرسور می‌رساند."}, {"name": "یاتاقان (فلنج) بالایی", "x": 48.8, "y": 50.0, "text": "شافت را نگه می‌دارد و اجازه می‌دهد روان و بدون لقی بچرخد."}, {"name": "سیلندر و غلتک (پمپ)", "x": 48.8, "y": 59.8, "text": "گاز مبرد در این بخش فشرده می‌شود و فشارش بالا می‌رود."}, {"name": "یاتاقان (فلنج) پایینی", "x": 48.8, "y": 69.6, "text": "انتهای شافت را نگه می‌دارد و همراه فلنج بالایی فضای فشرده‌سازی را می‌بندد."}, {"name": "پوستهٔ کمپرسور", "x": 42.2, "y": 81.4, "text": "بدنهٔ فولادی و آب‌بندی‌شده که قطعات داخلی را در خود نگه می‌دارد."}, {"name": "پایه‌های نصب", "x": 37.5, "y": 93.3, "text": "کمپرسور با این پایه‌ها روی شاسی واحد بیرونی نصب می‌شود."}, {"name": "آکومولاتور", "x": 19.5, "y": 58.8, "text": "جلوی ورود مایع مبرد به کمپرسور را می‌گیرد تا فقط گاز وارد پمپ شود."}]} ,
-      text: 'قلب کولر گازی؛ گاز مبرد را فشرده می‌کند و آن را در مدار به گردش درمی‌آورد.' },
-    { name: 'آکومولاتور', x: 67, y: 60, cat: 'قطعات کولر گازی',
-      text: 'مایع مبرد را از گاز جدا می‌کند تا فقط گاز وارد کمپرسور شود و به آن آسیب نرسد.' },
-    { name: 'برد الکترونیکی', x: 71, y: 30, cat: 'قطعات الکترونیکی',
-      text: 'مغز کنترل کولر؛ فرمان کمپرسور و فن را بر اساس دمای تنظیم‌شده مدیریت می‌کند.' },
-    { name: 'خازن', x: 76, y: 44, cat: 'قطعات الکترونیکی',
-      text: 'به راه‌اندازی و کار پایدار موتور کمپرسور و فن کمک می‌کند.' },
-    { name: 'لوله‌های مسی', x: 65, y: 38, cat: 'گاز مبرد',
-      text: 'مسیر گردش گاز مبرد بین کمپرسور، کندانسور و واحد داخلی را می‌سازند.' },
-    { name: 'شیرهای سرویس', x: 88, y: 66, cat: 'گاز مبرد',
-      text: 'محل اتصال لوله‌های واحد داخلی به واحد بیرونی و دسترسی برای شارژ گاز.' }
-  ];
-  fig.insertAdjacentHTML('beforeend', PARTS.map((p, i) =>
-    `<button type="button" class="hotspot" data-i="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.name)}"><span></span></button>`
-  ).join(''));
-  const first = info.innerHTML;
-  function show(i) {
-    const p = PARTS[i];
-    fig.querySelectorAll('.hotspot').forEach(h => h.classList.toggle('active', Number(h.dataset.i) === i));
-    const v = p.view;
-    info.innerHTML = `<b>${esc(p.name)}</b><p>${esc(p.text)}</p>` +
-      (v ? `<div class="sub-figure" id="subFig"><img class="ca" src="/images/comp-assembled.webp" alt="کمپرسور کولر گازی" width="640" height="970" loading="lazy"><img class="cl" src="/images/comp-cap.webp" alt="" style="--dy:22%;--i:0"><img class="cl" src="/images/comp-stator.webp" alt="" style="--dy:17%;--i:1"><img class="cl" src="/images/comp-rotor.webp" alt="" style="--dy:12%;--i:2"><img class="cl" src="/images/comp-uflange.webp" alt="" style="--dy:9%;--i:3"><img class="cl" src="/images/comp-cyl.webp" alt="" style="--dy:6%;--i:4"><img class="cl" src="/images/comp-lflange.webp" alt="" style="--dy:3%;--i:5"><img class="cl" src="/images/comp-shell.webp" alt="" style="--dy:0%;--i:6"><img class="cl" src="/images/comp-acc.webp" alt="" style="--dy:0%;--i:7"><span class="sub-hint">برای باز شدن قطعات، روی کمپرسور بزنید</span><span class="sub-dots">${v.spots.map((s, k) => `<button type="button" class="hotspot mini" data-s="${k}" style="left:${s.x}%;top:${s.y}%;--d:${k * 70}ms" aria-label="${esc(s.name)}"><span></span></button>`).join('')}</span></div><button type="button" class="sub-close" id="subClose" hidden>جمع کردن</button><div class="sub-info"><b>اجزای ${esc(p.name)}</b><p>روی کمپرسور بزنید تا قطعاتش باز شود.</p></div>` : '') +
-      `<a href="#latest" class="explorer-link" data-home-category="${esc(p.cat)}">مشاهده محصولات «${esc(p.cat)}»</a>`;
-    info.classList.toggle('has-view', !!v);
-    if (v) {
-      const subInfo = info.querySelector('.sub-info');
-      const sf = info.querySelector('#subFig');
-      const closeB = info.querySelector('#subClose');
-      const setOpen = o => {
-        sf.classList.toggle('open', o);
-        closeB.hidden = !o;
-        sf.querySelector('.sub-hint').hidden = o;
-        if (!o) {
-          sf.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
-          subInfo.innerHTML = `<b>اجزای ${esc(p.name)}</b><p>روی کمپرسور بزنید تا قطعاتش باز شود.</p>`;
-        }
-      };
-      sf.addEventListener('click', ev => {
-        const b = ev.target.closest('.hotspot');
-        if (!sf.classList.contains('open')) { setOpen(true); return; }
-        if (!b) return;
-        const s = v.spots[Number(b.dataset.s)];
-        sf.querySelectorAll('.hotspot').forEach(h => h.classList.toggle('active', h === b));
-        subInfo.innerHTML = `<b>${esc(s.name)}</b><p>${esc(s.text)}</p>`;
-      });
-      closeB.addEventListener('click', () => setOpen(false));
+  const SPOTS = [{"name": "ترمینال برق", "x": 43.0, "y": 7.7, "text": "محل ورود برق به موتور کمپرسور؛ سیم‌های برق به همین قسمت وصل می‌شوند."}, {"name": "لولهٔ خروجی (دیسچارج)", "x": 71.1, "y": 6.7, "text": "گاز مبرد فشرده‌شده و داغ از این لوله به سمت کندانسور می‌رود."}, {"name": "درپوش بالایی", "x": 53.9, "y": 16.0, "text": "بالای پوسته را می‌بندد و ترمینال و اتصالات را نگه می‌دارد."}, {"name": "استاتور (سیم‌پیچ موتور)", "x": 60.9, "y": 26.8, "text": "بخش ثابت موتور الکتریکی؛ با عبور جریان میدان مغناطیسی می‌سازد و رتور را می‌چرخاند."}, {"name": "رتور و شافت", "x": 48.8, "y": 39.7, "text": "بخش گردان موتور و محوری که حرکت را به پمپ کمپرسور می‌رساند."}, {"name": "یاتاقان (فلنج) بالایی", "x": 48.8, "y": 50.0, "text": "شافت را نگه می‌دارد و اجازه می‌دهد روان و بدون لقی بچرخد."}, {"name": "سیلندر و غلتک (پمپ)", "x": 48.8, "y": 59.8, "text": "گاز مبرد در این بخش فشرده می‌شود و فشارش بالا می‌رود."}, {"name": "یاتاقان (فلنج) پایینی", "x": 48.8, "y": 69.6, "text": "انتهای شافت را نگه می‌دارد و همراه فلنج بالایی فضای فشرده‌سازی را می‌بندد."}, {"name": "پوستهٔ کمپرسور", "x": 42.2, "y": 81.4, "text": "بدنهٔ فولادی و آب‌بندی‌شده که قطعات داخلی را در خود نگه می‌دارد."}, {"name": "پایه‌های نصب", "x": 37.5, "y": 93.3, "text": "کمپرسور با این پایه‌ها روی شاسی واحد بیرونی نصب می‌شود."}, {"name": "آکومولاتور", "x": 19.5, "y": 58.8, "text": "جلوی ورود مایع مبرد به کمپرسور را می‌گیرد تا فقط گاز وارد پمپ شود."}];
+  const first = subInfo.innerHTML;
+  dots.innerHTML = SPOTS.map((s, k) =>
+    `<button type="button" class="hotspot mini" data-s="${k}" style="left:${s.x}%;top:${s.y}%;--d:${k * 70}ms" aria-label="${esc(s.name)}"><span></span></button>`).join('');
+  const hint = sf.querySelector('.sub-hint');
+  function setOpen(o) {
+    sf.classList.toggle('open', o);
+    closeB.hidden = !o;
+    hint.hidden = o;
+    if (!o) {
+      dots.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+      subInfo.innerHTML = first;
+    } else {
+      subInfo.innerHTML = '<b>اجزای کمپرسور</b><p>روی هر نقطه بزنید تا آن قطعه را بشناسید.</p>';
     }
   }
-  fig.addEventListener('click', e => {
-    const h = e.target.closest('.hotspot');
-    if (h) show(Number(h.dataset.i));
+  sf.addEventListener('click', ev => {
+    if (!sf.classList.contains('open')) { setOpen(true); return; }
+    const b = ev.target.closest('.hotspot');
+    if (!b) return;
+    const s = SPOTS[Number(b.dataset.s)];
+    dots.querySelectorAll('.hotspot').forEach(h => h.classList.toggle('active', h === b));
+    subInfo.innerHTML = `<b>${esc(s.name)}</b><p>${esc(s.text)}</p>`;
   });
-  info.dataset.first = first;
+  closeB.addEventListener('click', () => setOpen(false));
 })();

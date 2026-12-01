@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
 
@@ -64,15 +64,14 @@
 </section>
 
 <section class="explorer" id="explorer">
-  <div class="section-heading"><h2>با اجزای کولر گازی آشنا شوید</h2></div>
-  <p class="explorer-sub">روی نقطه‌های آبی بزنید تا با هر قطعه و کارش آشنا شوید.</p>
+  <div class="section-heading"><h2>با اجزای کمپرسور آشنا شوید</h2></div>
+  <p class="explorer-sub">روی کمپرسور بزنید تا قطعاتش باز شود، بعد روی هر نقطه بزنید تا با کارش آشنا شوید.</p>
   <div class="explorer-box">
-    <div class="explorer-figure" id="explorerFigure">
-      <img src="/images/ac-explorer.jpg" alt="نمای باز واحد بیرونی کولر گازی و قطعات داخلی آن" width="1100" height="1100" loading="lazy">
-    </div>
+    <div class="sub-figure" id="subFig"><img class="ca" src="/images/comp-assembled.webp" alt="کمپرسور کولر گازی" width="640" height="970" loading="lazy"><img class="cl" src="/images/comp-cap.webp" alt="" style="--dy:22%;--i:0"><img class="cl" src="/images/comp-stator.webp" alt="" style="--dy:17%;--i:1"><img class="cl" src="/images/comp-rotor.webp" alt="" style="--dy:12%;--i:2"><img class="cl" src="/images/comp-uflange.webp" alt="" style="--dy:9%;--i:3"><img class="cl" src="/images/comp-cyl.webp" alt="" style="--dy:6%;--i:4"><img class="cl" src="/images/comp-lflange.webp" alt="" style="--dy:3%;--i:5"><img class="cl" src="/images/comp-shell.webp" alt="" style="--dy:0%;--i:6"><img class="cl" src="/images/comp-acc.webp" alt="" style="--dy:0%;--i:7"><span class="sub-hint">برای باز شدن قطعات، روی کمپرسور بزنید</span><span class="sub-dots" id="subDots"></span></div>
     <div class="explorer-info" id="explorerInfo" aria-live="polite">
-      <b>واحد بیرونی کولر گازی</b>
-      <p>یکی از نقطه‌های روی تصویر را انتخاب کنید.</p>
+      <button type="button" class="sub-close" id="subClose" hidden>جمع کردن</button>
+      <div class="sub-info" id="subInfo"><b>کمپرسور</b><p>قلب کولر گازی؛ گاز مبرد را فشرده می‌کند و آن را در مدار به گردش درمی‌آورد.</p></div>
+      <a href="#latest" class="explorer-link" data-home-category="قطعات کولر گازی">مشاهده محصولات «قطعات کولر گازی»</a>
     </div>
   </div>
 </section>
@@ -246,7 +245,7 @@
   <a href="#home" class="active" aria-current="page"><i class="fa-solid fa-store"></i><small>فروشگاه</small></a>
 </nav>
 <button class="back-top" id="backTop"><i class="fa-solid fa-chevron-up"></i></button>
-<script src="script.js?v=24"></script>
+<script src="script.js?v=25"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

@@ -1610,3 +1610,5 @@ body.search-open{overflow:hidden}
 @keyframes subFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes subDot{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.sub-figure,.hotspot.mini{animation:none!important}.sub-figure .cl{transition:none}}
+.explorer-info.has-view{background:transparent}.explorer-box{align-items:center}.explorer-info{background:transparent;border-color:transparent;padding-inline:0}.explorer-info .sub-info{min-height:96px}
+.explorer-box>.sub-figure{width:min(100%,340px);justify-self:center}
