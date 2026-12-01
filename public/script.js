@@ -1067,37 +1067,80 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 })();
 
 
-// ===== compressor explorer =====
+// ===== compressor explorer (auto open/close, tap a part) =====
 (function () {
   const sf = document.getElementById('subFig');
-  const dots = document.getElementById('subDots');
   const subInfo = document.getElementById('subInfo');
-  const closeB = document.getElementById('subClose');
-  if (!sf || !dots || !subInfo || !closeB) return;
+  if (!sf || !subInfo) return;
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const SPOTS = [{"name": "ترمینال برق", "x": 43.0, "y": 7.7, "text": "محل ورود برق به موتور کمپرسور؛ سیم‌های برق به همین قسمت وصل می‌شوند."}, {"name": "لولهٔ خروجی (دیسچارج)", "x": 71.1, "y": 6.7, "text": "گاز مبرد فشرده‌شده و داغ از این لوله به سمت کندانسور می‌رود."}, {"name": "درپوش بالایی", "x": 53.9, "y": 16.0, "text": "بالای پوسته را می‌بندد و ترمینال و اتصالات را نگه می‌دارد."}, {"name": "استاتور (سیم‌پیچ موتور)", "x": 60.9, "y": 26.8, "text": "بخش ثابت موتور الکتریکی؛ با عبور جریان میدان مغناطیسی می‌سازد و رتور را می‌چرخاند."}, {"name": "رتور و شافت", "x": 48.8, "y": 39.7, "text": "بخش گردان موتور و محوری که حرکت را به پمپ کمپرسور می‌رساند."}, {"name": "یاتاقان (فلنج) بالایی", "x": 48.8, "y": 50.0, "text": "شافت را نگه می‌دارد و اجازه می‌دهد روان و بدون لقی بچرخد."}, {"name": "سیلندر و غلتک (پمپ)", "x": 48.8, "y": 59.8, "text": "گاز مبرد در این بخش فشرده می‌شود و فشارش بالا می‌رود."}, {"name": "یاتاقان (فلنج) پایینی", "x": 48.8, "y": 69.6, "text": "انتهای شافت را نگه می‌دارد و همراه فلنج بالایی فضای فشرده‌سازی را می‌بندد."}, {"name": "پوستهٔ کمپرسور", "x": 42.2, "y": 81.4, "text": "بدنهٔ فولادی و آب‌بندی‌شده که قطعات داخلی را در خود نگه می‌دارد."}, {"name": "پایه‌های نصب", "x": 37.5, "y": 93.3, "text": "کمپرسور با این پایه‌ها روی شاسی واحد بیرونی نصب می‌شود."}, {"name": "آکومولاتور", "x": 19.5, "y": 58.8, "text": "جلوی ورود مایع مبرد به کمپرسور را می‌گیرد تا فقط گاز وارد پمپ شود."}];
+  const INFO = {
+    cap: ['درپوش بالایی، ترمینال و لولهٔ خروجی', 'بالای پوسته را می‌بندد. برق از ترمینال وارد موتور می‌شود و گاز فشرده‌شده از لولهٔ خروجی به سمت کندانسور می‌رود.'],
+    stator: ['استاتور (سیم‌پیچ موتور)', 'بخش ثابت موتور الکتریکی؛ با عبور جریان میدان مغناطیسی می‌سازد و رتور را می‌چرخاند.'],
+    rotor: ['رتور و شافت', 'بخش گردان موتور و محوری که حرکت را به پمپ کمپرسور می‌رساند.'],
+    uflange: ['یاتاقان (فلنج) بالایی', 'شافت را نگه می‌دارد و اجازه می‌دهد روان و بدون لقی بچرخد.'],
+    cyl: ['سیلندر و غلتک (پمپ)', 'گاز مبرد در این بخش فشرده می‌شود و فشارش بالا می‌رود.'],
+    lflange: ['یاتاقان (فلنج) پایینی', 'انتهای شافت را نگه می‌دارد و همراه فلنج بالایی فضای فشرده‌سازی را می‌بندد.'],
+    shell: ['پوسته و پایه‌های نصب', 'بدنهٔ فولادی و آب‌بندی‌شده که قطعات داخلی را نگه می‌دارد. کمپرسور با پایه‌ها روی شاسی واحد بیرونی نصب می‌شود.'],
+    acc: ['آکومولاتور', 'جلوی ورود مایع مبرد به کمپرسور را می‌گیرد تا فقط گاز وارد پمپ شود.']
+  };
+  const layers = Array.from(sf.querySelectorAll('.cl'));
+  const keyOf = img => (img.getAttribute('src').match(/comp-(\w+)\.webp/) || [])[1];
   const first = subInfo.innerHTML;
-  dots.innerHTML = SPOTS.map((s, k) =>
-    `<button type="button" class="hotspot mini" data-s="${k}" style="left:${s.x}%;top:${s.y}%;--d:${k * 70}ms" aria-label="${esc(s.name)}"><span></span></button>`).join('');
-  const hint = sf.querySelector('.sub-hint');
-  function setOpen(o) {
-    sf.classList.toggle('open', o);
-    closeB.hidden = !o;
-    hint.hidden = o;
-    if (!o) {
-      dots.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
-      subInfo.innerHTML = first;
-    } else {
-      subInfo.innerHTML = '<b>اجزای کمپرسور</b><p>روی هر نقطه بزنید تا آن قطعه را بشناسید.</p>';
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timer = null, paused = false, visible = false, isOpen = false, canv = null;
+
+  function setOpen(o) { isOpen = o; sf.classList.toggle('open', o); }
+  function clearSel() {
+    sf.classList.remove('picking');
+    layers.forEach(l => l.classList.remove('sel'));
+    subInfo.innerHTML = first;
+  }
+  function loop() {
+    clearTimeout(timer);
+    if (paused || !visible) return;
+    timer = setTimeout(() => { setOpen(!isOpen); loop(); }, isOpen ? 9000 : 3200);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => {
+      visible = es[0].isIntersecting;
+      if (visible && !paused && !isOpen) timer = setTimeout(() => { setOpen(true); loop(); }, 900);
+      else if (!visible) clearTimeout(timer);
+      else loop();
+    }, { threshold: 0.35 }).observe(sf);
+  } else { visible = true; loop(); }
+
+  function prep() {
+    if (canv) return Promise.resolve();
+    return Promise.all(layers.map(img => new Promise(res => {
+      const go = () => {
+        const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0); res(c);
+      };
+      img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true });
+    }))).then(cs => { canv = cs; });
+  }
+  function hit(x, y) {
+    for (let i = layers.length - 1; i >= 0; i--) {
+      const c = canv[i];
+      const px = Math.floor(x * c.width), py = Math.floor(y * c.height);
+      const r = 7;
+      const d = c.getContext('2d').getImageData(Math.max(0, px - r), Math.max(0, py - r), 2 * r + 1, 2 * r + 1).data;
+      for (let k = 3; k < d.length; k += 4) if (d[k] > 60) return i;
     }
+    return -1;
   }
   sf.addEventListener('click', ev => {
-    if (!sf.classList.contains('open')) { setOpen(true); return; }
-    const b = ev.target.closest('.hotspot');
-    if (!b) return;
-    const s = SPOTS[Number(b.dataset.s)];
-    dots.querySelectorAll('.hotspot').forEach(h => h.classList.toggle('active', h === b));
-    subInfo.innerHTML = `<b>${esc(s.name)}</b><p>${esc(s.text)}</p>`;
+    const rect = sf.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) / rect.width, y = (ev.clientY - rect.top) / rect.height;
+    paused = true; clearTimeout(timer);
+    if (!isOpen) setOpen(true);
+    prep().then(() => {
+      const i = hit(x, y);
+      if (i < 0) { paused = false; clearSel(); loop(); return; }
+      const k = keyOf(layers[i]), t = INFO[k];
+      sf.classList.add('picking');
+      layers.forEach((l, j) => l.classList.toggle('sel', j === i));
+      if (t) subInfo.innerHTML = `<b>${esc(t[0])}</b><p>${esc(t[1])}</p>`;
+    });
   });
-  closeB.addEventListener('click', () => setOpen(false));
 })();

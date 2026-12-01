@@ -1612,3 +1612,10 @@ body.search-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.sub-figure,.hotspot.mini{animation:none!important}.sub-figure .cl{transition:none}}
 .explorer-info.has-view{background:transparent}.explorer-box{align-items:center}.explorer-info{background:transparent;border-color:transparent;padding-inline:0}.explorer-info .sub-info{min-height:96px}
 .explorer-box>.sub-figure{width:min(100%,340px);justify-self:center}
+
+/* auto open/close + tap-a-part */
+.sub-figure{cursor:pointer}
+.sub-figure.open{cursor:pointer;animation:subFloat 5s ease-in-out infinite}
+.sub-figure .cl{transition:transform 1.3s cubic-bezier(.3,.7,.2,1) calc(var(--i) * 90ms),opacity .4s ease,filter .3s ease}
+.sub-figure.picking .cl{opacity:.35}
+.sub-figure.picking .cl.sel{opacity:1;filter:drop-shadow(0 0 10px rgba(29,99,214,.9)) drop-shadow(0 0 3px rgba(29,99,214,.9))}
