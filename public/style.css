@@ -1619,3 +1619,11 @@ body.search-open{overflow:hidden}
 .sub-figure .cl{transition:transform 1.3s cubic-bezier(.3,.7,.2,1) calc(var(--i) * 90ms),opacity .4s ease,filter .3s ease}
 .sub-figure.picking .cl{opacity:.35}
 .sub-figure.picking .cl.sel{opacity:1;filter:drop-shadow(0 0 10px rgba(29,99,214,.9)) drop-shadow(0 0 3px rgba(29,99,214,.9))}
+
+/* outdoor unit explorer: spotlight */
+.explorer-figure{background:none;border:0;border-radius:var(--r,14px);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ex-spot{position:absolute;inset:0;background:rgba(11,31,58,.5);pointer-events:none;transition:opacity .3s}
+.ex-ring{position:absolute;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #1d63d6,0 0 18px 4px rgba(29,99,214,.75);pointer-events:none;animation:exPulse 1.6s ease-in-out infinite}
+@keyframes exPulse{0%,100%{opacity:.95}50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.ex-ring{animation:none}}
+.explorer-box>.sub-figure{display:none}

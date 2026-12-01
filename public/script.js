@@ -1067,80 +1067,64 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 })();
 
 
-// ===== compressor explorer (auto open/close, tap a part) =====
+// ===== AC outdoor unit explorer (tap a part, auto tour) =====
 (function () {
-  const sf = document.getElementById('subFig');
-  const subInfo = document.getElementById('subInfo');
-  if (!sf || !subInfo) return;
+  const fig = document.getElementById('explorerFigure');
+  const info = document.getElementById('explorerInfo');
+  const spot = document.getElementById('exSpot');
+  const ring = document.getElementById('exRing');
+  if (!fig || !info || !spot || !ring) return;
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const INFO = {
-    cap: ['درپوش بالایی، ترمینال و لولهٔ خروجی', 'بالای پوسته را می‌بندد. برق از ترمینال وارد موتور می‌شود و گاز فشرده‌شده از لولهٔ خروجی به سمت کندانسور می‌رود.'],
-    stator: ['استاتور (سیم‌پیچ موتور)', 'بخش ثابت موتور الکتریکی؛ با عبور جریان میدان مغناطیسی می‌سازد و رتور را می‌چرخاند.'],
-    rotor: ['رتور و شافت', 'بخش گردان موتور و محوری که حرکت را به پمپ کمپرسور می‌رساند.'],
-    uflange: ['یاتاقان (فلنج) بالایی', 'شافت را نگه می‌دارد و اجازه می‌دهد روان و بدون لقی بچرخد.'],
-    cyl: ['سیلندر و غلتک (پمپ)', 'گاز مبرد در این بخش فشرده می‌شود و فشارش بالا می‌رود.'],
-    lflange: ['یاتاقان (فلنج) پایینی', 'انتهای شافت را نگه می‌دارد و همراه فلنج بالایی فضای فشرده‌سازی را می‌بندد.'],
-    shell: ['پوسته و پایه‌های نصب', 'بدنهٔ فولادی و آب‌بندی‌شده که قطعات داخلی را نگه می‌دارد. کمپرسور با پایه‌ها روی شاسی واحد بیرونی نصب می‌شود.'],
-    acc: ['آکومولاتور', 'جلوی ورود مایع مبرد به کمپرسور را می‌گیرد تا فقط گاز وارد پمپ شود.']
-  };
-  const layers = Array.from(sf.querySelectorAll('.cl'));
-  const keyOf = img => (img.getAttribute('src').match(/comp-(\w+)\.webp/) || [])[1];
-  const first = subInfo.innerHTML;
-  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let timer = null, paused = false, visible = false, isOpen = false, canv = null;
-
-  function setOpen(o) { isOpen = o; sf.classList.toggle('open', o); }
-  function clearSel() {
-    sf.classList.remove('picking');
-    layers.forEach(l => l.classList.remove('sel'));
-    subInfo.innerHTML = first;
+  // x,y = center (%), rx,ry = radius (%)
+  const PARTS = [
+    { name: 'درپوش بالایی', x: 51, y: 12, rx: 27, ry: 6, cat: 'قطعات کولر گازی', text: 'بالای واحد بیرونی را می‌پوشاند و قطعات داخلی را از باران و گرد و غبار محافظت می‌کند.' },
+    { name: 'پنل جلو و گریل فن', x: 14, y: 50, rx: 13, ry: 27, cat: 'قطعات کولر گازی', text: 'جلوی فن را می‌گیرد؛ هوا از آن عبور می‌کند و از برخورد دست و جسم به پره‌های فن جلوگیری می‌کند.' },
+    { name: 'فن (پروانه)', x: 36, y: 48, rx: 9, ry: 14, cat: 'قطعات کولر گازی', text: 'هوا را از روی کندانسور عبور می‌دهد تا گرمای گاز مبرد به بیرون منتقل شود.' },
+    { name: 'کندانسور', x: 47, y: 43, rx: 5.5, ry: 26, cat: 'قطعات کولر گازی', text: 'مبدل حرارتی با لوله‌های مسی و پره‌های آلومینیومی که گاز داغ را خنک می‌کند و به مایع تبدیل می‌کند.' },
+    { name: 'برد الکترونیکی', x: 73, y: 31, rx: 8, ry: 8, cat: 'قطعات الکترونیکی', text: 'مغز کنترل کولر؛ فرمان کمپرسور و فن را بر اساس دمای تنظیم‌شده مدیریت می‌کند.' },
+    { name: 'خازن', x: 76, y: 42, rx: 4, ry: 6, cat: 'قطعات الکترونیکی', text: 'به راه‌اندازی و کار پایدار موتور کمپرسور و فن کمک می‌کند.' },
+    { name: 'کمپرسور', x: 59, y: 52, rx: 6, ry: 14, cat: 'قطعات کولر گازی', text: 'قلب کولر گازی؛ گاز مبرد را فشرده می‌کند و آن را در مدار به گردش درمی‌آورد.' },
+    { name: 'آکومولاتور', x: 68, y: 58, rx: 4.5, ry: 6, cat: 'قطعات کولر گازی', text: 'مایع مبرد را از گاز جدا می‌کند تا فقط گاز وارد کمپرسور شود و به آن آسیب نرسد.' },
+    { name: 'لوله‌های مسی', x: 71, y: 51, rx: 4, ry: 9, cat: 'گاز مبرد', text: 'مسیر گردش گاز مبرد بین کمپرسور، کندانسور و واحد داخلی را می‌سازند.' },
+    { name: 'شیرهای سرویس', x: 87, y: 60, rx: 4, ry: 9, cat: 'گاز مبرد', text: 'محل اتصال لوله‌های واحد داخلی به واحد بیرونی و دسترسی برای شارژ گاز.' },
+    { name: 'پنل کناری', x: 93.5, y: 49, rx: 5, ry: 22, cat: 'قطعات کولر گازی', text: 'کنار واحد را می‌پوشاند و شیرهای سرویس و برد را محافظت می‌کند.' },
+    { name: 'شاسی و پایه', x: 65, y: 78, rx: 15, ry: 4, cat: 'قطعات کولر گازی', text: 'تمام قطعات روی این پایه محکم می‌شوند و واحد با آن روی دیوار یا زمین نصب می‌شود.' }
+  ];
+  const first = info.innerHTML;
+  let cur = -1, tour = 0, tourT = null, idleT = null, visible = false, user = false;
+  function select(i) {
+    cur = i;
+    if (i < 0) { spot.hidden = ring.hidden = true; info.innerHTML = first; return; }
+    const p = PARTS[i];
+    spot.style.webkitMaskImage = spot.style.maskImage =
+      `radial-gradient(ellipse ${p.rx * 1.25}% ${p.ry * 1.25}% at ${p.x}% ${p.y}%, transparent 70%, #000 100%)`;
+    ring.style.cssText = `left:${p.x - p.rx}%;top:${p.y - p.ry}%;width:${p.rx * 2}%;height:${p.ry * 2}%`;
+    spot.hidden = ring.hidden = false;
+    info.innerHTML = `<b>${esc(p.name)}</b><p>${esc(p.text)}</p>` +
+      `<a href="#latest" class="explorer-link" data-home-category="${esc(p.cat)}">مشاهده محصولات «${esc(p.cat)}»</a>`;
   }
-  function loop() {
-    clearTimeout(timer);
-    if (paused || !visible) return;
-    timer = setTimeout(() => { setOpen(!isOpen); loop(); }, isOpen ? 9000 : 3200);
+  function runTour() {
+    clearTimeout(tourT);
+    if (user || !visible) return;
+    select(tour % PARTS.length); tour++;
+    tourT = setTimeout(runTour, 4200);
   }
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(es => {
-      visible = es[0].isIntersecting;
-      if (visible && !paused && !isOpen) timer = setTimeout(() => { setOpen(true); loop(); }, 900);
-      else if (!visible) clearTimeout(timer);
-      else loop();
-    }, { threshold: 0.35 }).observe(sf);
-  } else { visible = true; loop(); }
-
-  function prep() {
-    if (canv) return Promise.resolve();
-    return Promise.all(layers.map(img => new Promise(res => {
-      const go = () => {
-        const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-        c.getContext('2d').drawImage(img, 0, 0); res(c);
-      };
-      img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true });
-    }))).then(cs => { canv = cs; });
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? runTour() : clearTimeout(tourT); }, { threshold: 0.4 }).observe(fig);
   }
-  function hit(x, y) {
-    for (let i = layers.length - 1; i >= 0; i--) {
-      const c = canv[i];
-      const px = Math.floor(x * c.width), py = Math.floor(y * c.height);
-      const r = 7;
-      const d = c.getContext('2d').getImageData(Math.max(0, px - r), Math.max(0, py - r), 2 * r + 1, 2 * r + 1).data;
-      for (let k = 3; k < d.length; k += 4) if (d[k] > 60) return i;
-    }
-    return -1;
-  }
-  sf.addEventListener('click', ev => {
-    const rect = sf.getBoundingClientRect();
-    const x = (ev.clientX - rect.left) / rect.width, y = (ev.clientY - rect.top) / rect.height;
-    paused = true; clearTimeout(timer);
-    if (!isOpen) setOpen(true);
-    prep().then(() => {
-      const i = hit(x, y);
-      if (i < 0) { paused = false; clearSel(); loop(); return; }
-      const k = keyOf(layers[i]), t = INFO[k];
-      sf.classList.add('picking');
-      layers.forEach((l, j) => l.classList.toggle('sel', j === i));
-      if (t) subInfo.innerHTML = `<b>${esc(t[0])}</b><p>${esc(t[1])}</p>`;
+  function hitAt(x, y) {
+    let best = -1, area = 1e9;
+    PARTS.forEach((p, i) => {
+      const d = ((x - p.x) / p.rx) ** 2 + ((y - p.y) / p.ry) ** 2;
+      if (d <= 1 && p.rx * p.ry < area) { area = p.rx * p.ry; best = i; }
     });
+    return best;
+  }
+  fig.addEventListener('click', e => {
+    const r = fig.getBoundingClientRect();
+    const i = hitAt((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+    user = true; clearTimeout(tourT); clearTimeout(idleT);
+    select(i === cur ? -1 : i);
+    idleT = setTimeout(() => { user = false; runTour(); }, 15000);
   });
 })();
