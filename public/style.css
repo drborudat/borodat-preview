@@ -1627,3 +1627,15 @@ body.search-open{overflow:hidden}
 @keyframes exPulse{0%,100%{opacity:.95}50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.ex-ring{animation:none}}
 .explorer-box>.sub-figure{display:none}
+.ex-spot{background:rgba(244,248,255,.62)}
+.explorer-figure{cursor:default}.ex-spot,.ex-ring{display:none!important}
+
+/* AC stage: pieces slide by themselves */
+.ac-stage{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:1160/751;-webkit-tap-highlight-color:transparent;-webkit-mask-image:radial-gradient(ellipse 66% 68% at 50% 50%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 66% 68% at 50% 50%,#000 58%,transparent 100%)}
+.ac-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.ac-piece{transform:translate(var(--dx,0),var(--dy,0));transition:transform 1.8s cubic-bezier(.45,.05,.2,1)}
+.ac-stage.open .ac-piece{transform:none}
+.ac-stage.open .ac-l2{transition-delay:.15s}
+.ac-stage.open .ac-l1{transition-delay:0s}
+.ac-stage:not(.open) .ac-l1{transition-delay:.25s}
+@media(prefers-reduced-motion:reduce){.ac-piece{transition:none}}

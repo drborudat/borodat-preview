@@ -1067,64 +1067,85 @@ $('#backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 })();
 
 
-// ===== AC outdoor unit explorer (tap a part, auto tour) =====
+// ===== AC outdoor unit: opens by itself, tap a part =====
 (function () {
-  const fig = document.getElementById('explorerFigure');
+  const st = document.getElementById('acStage');
   const info = document.getElementById('explorerInfo');
-  const spot = document.getElementById('exSpot');
-  const ring = document.getElementById('exRing');
-  if (!fig || !info || !spot || !ring) return;
+  if (!st || !info) return;
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  // x,y = center (%), rx,ry = radius (%)
-  const PARTS = [
-    { name: 'درپوش بالایی', x: 51, y: 12, rx: 27, ry: 6, cat: 'قطعات کولر گازی', text: 'بالای واحد بیرونی را می‌پوشاند و قطعات داخلی را از باران و گرد و غبار محافظت می‌کند.' },
-    { name: 'پنل جلو و گریل فن', x: 14, y: 50, rx: 13, ry: 27, cat: 'قطعات کولر گازی', text: 'جلوی فن را می‌گیرد؛ هوا از آن عبور می‌کند و از برخورد دست و جسم به پره‌های فن جلوگیری می‌کند.' },
-    { name: 'فن (پروانه)', x: 36, y: 48, rx: 9, ry: 14, cat: 'قطعات کولر گازی', text: 'هوا را از روی کندانسور عبور می‌دهد تا گرمای گاز مبرد به بیرون منتقل شود.' },
-    { name: 'کندانسور', x: 47, y: 43, rx: 5.5, ry: 26, cat: 'قطعات کولر گازی', text: 'مبدل حرارتی با لوله‌های مسی و پره‌های آلومینیومی که گاز داغ را خنک می‌کند و به مایع تبدیل می‌کند.' },
-    { name: 'برد الکترونیکی', x: 73, y: 31, rx: 8, ry: 8, cat: 'قطعات الکترونیکی', text: 'مغز کنترل کولر؛ فرمان کمپرسور و فن را بر اساس دمای تنظیم‌شده مدیریت می‌کند.' },
-    { name: 'خازن', x: 76, y: 42, rx: 4, ry: 6, cat: 'قطعات الکترونیکی', text: 'به راه‌اندازی و کار پایدار موتور کمپرسور و فن کمک می‌کند.' },
-    { name: 'کمپرسور', x: 59, y: 52, rx: 6, ry: 14, cat: 'قطعات کولر گازی', text: 'قلب کولر گازی؛ گاز مبرد را فشرده می‌کند و آن را در مدار به گردش درمی‌آورد.' },
-    { name: 'آکومولاتور', x: 68, y: 58, rx: 4.5, ry: 6, cat: 'قطعات کولر گازی', text: 'مایع مبرد را از گاز جدا می‌کند تا فقط گاز وارد کمپرسور شود و به آن آسیب نرسد.' },
-    { name: 'لوله‌های مسی', x: 71, y: 51, rx: 4, ry: 9, cat: 'گاز مبرد', text: 'مسیر گردش گاز مبرد بین کمپرسور، کندانسور و واحد داخلی را می‌سازند.' },
-    { name: 'شیرهای سرویس', x: 87, y: 60, rx: 4, ry: 9, cat: 'گاز مبرد', text: 'محل اتصال لوله‌های واحد داخلی به واحد بیرونی و دسترسی برای شارژ گاز.' },
-    { name: 'پنل کناری', x: 93.5, y: 49, rx: 5, ry: 22, cat: 'قطعات کولر گازی', text: 'کنار واحد را می‌پوشاند و شیرهای سرویس و برد را محافظت می‌کند.' },
-    { name: 'شاسی و پایه', x: 65, y: 78, rx: 15, ry: 4, cat: 'قطعات کولر گازی', text: 'تمام قطعات روی این پایه محکم می‌شوند و واحد با آن روی دیوار یا زمین نصب می‌شود.' }
+  const pieces = Array.from(st.querySelectorAll('.ac-piece'));
+  const T = {
+    lid: { name: 'درپوش بالایی', cat: 'قطعات کولر گازی', text: 'بالای واحد بیرونی را می‌پوشاند و قطعات داخلی را از باران و گرد و غبار محافظت می‌کند.' },
+    side: { name: 'پنل کناری', cat: 'قطعات کولر گازی', text: 'کنار واحد را می‌پوشاند و شیرهای سرویس و برد الکترونیکی را محافظت می‌کند.' }
+  };
+  // rectangles in % of the stage: x0,x1,y0,y1
+  const R = [
+    { n: 'فن (پروانه)', c: 'قطعات کولر گازی', t: 'هوا را از روی کندانسور عبور می‌دهد تا گرمای گاز مبرد به بیرون منتقل شود.', r: [20, 49, 36, 82] , e: 1 },
+    { n: 'کندانسور', c: 'قطعات کولر گازی', t: 'مبدل حرارتی با لوله‌های مسی و پره‌های آلومینیومی که گاز داغ را خنک می‌کند و به مایع تبدیل می‌کند.', r: [19, 51, 33, 87] },
+    { n: 'برد الکترونیکی', c: 'قطعات الکترونیکی', t: 'مغز کنترل کولر؛ فرمان کمپرسور و فن را بر اساس دمای تنظیم‌شده مدیریت می‌کند.', r: [61.7, 76.7, 33, 45.6] },
+    { n: 'خازن', c: 'قطعات الکترونیکی', t: 'به راه‌اندازی و کار پایدار موتور کمپرسور و فن کمک می‌کند.', r: [70.7, 75.6, 46, 57.6] },
+    { n: 'کمپرسور', c: 'قطعات کولر گازی', t: 'قلب کولر گازی؛ گاز مبرد را فشرده می‌کند و آن را در مدار به گردش درمی‌آورد.', r: [55.8, 65.3, 50, 84] },
+    { n: 'آکومولاتور', c: 'قطعات کولر گازی', t: 'مایع مبرد را از گاز جدا می‌کند تا فقط گاز وارد کمپرسور شود و به آن آسیب نرسد.', r: [65.3, 72, 64.8, 78.4] },
+    { n: 'لوله‌های مسی', c: 'گاز مبرد', t: 'مسیر گردش گاز مبرد بین کمپرسور، کندانسور و واحد داخلی را می‌سازند.', r: [72, 79, 58, 85] },
+    { n: 'شیرهای سرویس', c: 'گاز مبرد', t: 'محل اتصال لوله‌های واحد داخلی به واحد بیرونی و دسترسی برای شارژ گاز.', r: [80.3, 85, 67, 82] },
+    { n: 'شاسی و پایه', c: 'قطعات کولر گازی', t: 'تمام قطعات روی این پایه محکم می‌شوند و واحد با آن روی دیوار یا زمین نصب می‌شود.', r: [18, 81, 91, 100] }
   ];
   const first = info.innerHTML;
-  let cur = -1, tour = 0, tourT = null, idleT = null, visible = false, user = false;
-  function select(i) {
-    cur = i;
-    if (i < 0) { spot.hidden = ring.hidden = true; info.innerHTML = first; return; }
-    const p = PARTS[i];
-    spot.style.webkitMaskImage = spot.style.maskImage =
-      `radial-gradient(ellipse ${p.rx * 1.25}% ${p.ry * 1.25}% at ${p.x}% ${p.y}%, transparent 70%, #000 100%)`;
-    ring.style.cssText = `left:${p.x - p.rx}%;top:${p.y - p.ry}%;width:${p.rx * 2}%;height:${p.ry * 2}%`;
-    spot.hidden = ring.hidden = false;
+  let open = false, timer = null, hold = false, vis = false, canv = null;
+  const set = o => { open = o; st.classList.toggle('open', o); };
+  function loop() {
+    clearTimeout(timer);
+    if (hold || !vis) return;
+    timer = setTimeout(() => { set(!open); loop(); }, open ? 8000 : 2600);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => {
+      vis = es[0].isIntersecting;
+      if (vis && !hold && !open) timer = setTimeout(() => { set(true); loop(); }, 900);
+      else if (vis) loop(); else clearTimeout(timer);
+    }, { threshold: 0.4 }).observe(st);
+  } else { vis = true; set(true); }
+  function prep() {
+    if (canv) return Promise.resolve();
+    return Promise.all(pieces.map(img => new Promise(res => {
+      const go = () => { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); res(c); };
+      img.complete && img.naturalWidth ? go() : img.addEventListener('load', go, { once: true });
+    }))).then(cs => { canv = cs; });
+  }
+  function show(p) {
     info.innerHTML = `<b>${esc(p.name)}</b><p>${esc(p.text)}</p>` +
       `<a href="#latest" class="explorer-link" data-home-category="${esc(p.cat)}">مشاهده محصولات «${esc(p.cat)}»</a>`;
   }
-  function runTour() {
-    clearTimeout(tourT);
-    if (user || !visible) return;
-    select(tour % PARTS.length); tour++;
-    tourT = setTimeout(runTour, 4200);
-  }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(es => { visible = es[0].isIntersecting; visible ? runTour() : clearTimeout(tourT); }, { threshold: 0.4 }).observe(fig);
-  }
-  function hitAt(x, y) {
-    let best = -1, area = 1e9;
-    PARTS.forEach((p, i) => {
-      const d = ((x - p.x) / p.rx) ** 2 + ((y - p.y) / p.ry) ** 2;
-      if (d <= 1 && p.rx * p.ry < area) { area = p.rx * p.ry; best = i; }
+  st.addEventListener('click', e => {
+    const b = st.getBoundingClientRect();
+    const px = e.clientX, py = e.clientY;
+    const X = (px - b.left) / b.width * 100, Y = (py - b.top) / b.height * 100;
+    hold = true; clearTimeout(timer);
+    prep().then(() => {
+      for (let i = pieces.length - 1; i >= 0; i--) {
+        const r = pieces[i].getBoundingClientRect();
+        const c = canv[i];
+        const cx = Math.floor((px - r.left) / r.width * c.width), cy = Math.floor((py - r.top) / r.height * c.height);
+        if (cx < 0 || cy < 0 || cx >= c.width || cy >= c.height) continue;
+        const d = c.getContext('2d').getImageData(Math.max(0, cx - 3), Math.max(0, cy - 3), 7, 7).data;
+        let ok = false; for (let k = 3; k < d.length; k += 4) if (d[k] > 60) { ok = true; break; }
+        if (ok) { show(T[pieces[i].dataset.k] ? { ...T[pieces[i].dataset.k] } : {}); return afterTap(); }
+      }
+      if (!open) { set(true); return afterTap(true); }
+      let best = null, area = 1e9;
+      R.forEach(p => {
+        const [x0, x1, y0, y1] = p.r;
+        if (X >= x0 && X <= x1 && Y >= y0 && Y <= y1) {
+          const a = (x1 - x0) * (y1 - y0);
+          if (a < area) { area = a; best = p; }
+        }
+      });
+      if (best) { show({ name: best.n, cat: best.c, text: best.t }); return afterTap(); }
+      info.innerHTML = first; set(false); afterTap();
     });
-    return best;
-  }
-  fig.addEventListener('click', e => {
-    const r = fig.getBoundingClientRect();
-    const i = hitAt((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
-    user = true; clearTimeout(tourT); clearTimeout(idleT);
-    select(i === cur ? -1 : i);
-    idleT = setTimeout(() => { user = false; runTour(); }, 15000);
   });
+  function afterTap(keepOpen) {
+    clearTimeout(timer);
+    timer = setTimeout(() => { hold = false; loop(); }, 14000);
+  }
 })();
