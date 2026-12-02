@@ -1681,3 +1681,23 @@ body.search-open{overflow:hidden}
   .header .logo-mark .snow { font-size:18px; }
   .header .logo-caption small { font-size:8px !important; }
 }
+
+/* اصلاح ترتیب لوگو و وسط‌چین شعار */
+.header .logo .logo-name {
+  direction: rtl !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+}
+.header .logo .logo-mark {
+  direction: ltr !important;
+  flex-direction: row !important;
+}
+.header .logo-caption {
+  align-items: center !important;
+  text-align: center !important;
+}
+.header .logo-caption small {
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+}
