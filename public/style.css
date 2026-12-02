@@ -1701,3 +1701,21 @@ body.search-open{overflow:hidden}
   width: 100% !important;
   text-align: center !important;
 }
+
+/* اصلاح نهایی جهت نماد برف */
+.header .logo .logo-mark {
+  direction: rtl !important;
+  unicode-bidi: isolate !important;
+  flex-direction: row !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.header .logo-caption {
+  align-items: center !important;
+  text-align: center !important;
+}
+.header .logo-caption small {
+  text-align: center !important;
+  width: 100% !important;
+}
