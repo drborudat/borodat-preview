@@ -29,7 +29,7 @@ app = Flask(__name__)
 CORS(
     app,
     resources={
-        r"/api/(products|categories|latest-products|store-best|slides|magazine)$": {
+        r"/api/(products|products/[^/]+|categories|latest-products|store-best|slides|magazine)$": {
             "origins": ["https://drborudat.ir"],
             "methods": ["GET"],
         },
@@ -2715,6 +2715,55 @@ def public_products():
 
 
 # =====================================================
+
+@app.route("/api/products/<product_id>", methods=["GET"])
+def public_product_detail(product_id):
+    try:
+        product_id = str(uuid.UUID(product_id))
+    except (ValueError, AttributeError):
+        return jsonify({
+            "success": False,
+            "message": "شناسه محصول معتبر نیست."
+        }), 400
+
+    connection = get_connection()
+    try:
+        with connection.cursor() as cur:
+            cur.execute("""
+                SELECT id, name, price, stock, category, description,
+                       image, created_at, is_special, original_price,
+                       discount_percent
+                FROM products
+                WHERE id = %s
+                LIMIT 1
+            """, (product_id,))
+            r = cur.fetchone()
+
+        if not r:
+            return jsonify({
+                "success": False,
+                "message": "محصول موردنظر پیدا نشد."
+            }), 404
+
+        product = {
+            "id": r[0], "name": r[1], "price": r[2], "stock": r[3],
+            "category": r[4], "description": r[5], "image": r[6],
+            "created_at": r[7], "is_special": bool(r[8]),
+            "original_price": r[9], "discount_percent": r[10]
+        }
+
+        return jsonify({"success": True, "product": product})
+
+    except Exception:
+        app.logger.exception("Public single product API failed")
+        return jsonify({
+            "success": False,
+            "message": "دریافت اطلاعات محصول ناموفق بود."
+        }), 500
+    finally:
+        connection.close()
+
+
 # PUBLIC STORE FEATURE APIs
 # =====================================================
 
