@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#071b31">
+<title>جزئیات محصول | دکتر برودت</title>
+<meta name="description" content="مشاهده مشخصات محصولات تخصصی کولر گازی در فروشگاه دکتر برودت">
+<link rel="canonical" href="https://drborudat.ir/product.html">
+<meta property="og:site_name" content="دکتر برودت">
+<meta property="og:type" content="product">
+<meta property="og:title" content="جزئیات محصول | دکتر برودت">
+<meta property="og:description" content="مشاهده مشخصات محصولات تخصصی کولر گازی">
+<style>
+@font-face{font-family:Vazirmatn;src:url('./fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('./fonts/Vazirmatn-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f9;color:#102238;font-family:Vazirmatn,Tahoma,sans-serif}
+a{text-decoration:none;color:inherit}
+header{background:#fff;border-bottom:1px solid #e8edf1}
+.head{max-width:1050px;margin:auto;padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;direction:ltr;color:#071b31;font-weight:bold}
+.mark{background:#071b31;color:#fff;border-radius:8px;padding:7px 10px}
+.back{font-size:13px;color:#0879bd;font-weight:bold}
+main{max-width:1000px;margin:25px auto;padding:0 16px}
+.crumb{font-size:12px;color:#778696;margin-bottom:15px}
+.card{background:#fff;border:1px solid #e9eef2;border-radius:13px;padding:20px;display:grid;grid-template-columns:1fr 1.1fr;gap:25px;box-shadow:0 5px 20px #071b310a}
+.photo{min-height:290px;background:#f7fafc;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;max-height:390px;object-fit:contain}
+.info{display:flex;flex-direction:column;align-items:flex-start}
+.cat{font-size:12px;color:#0879bd;background:#edf7fb;border-radius:20px;padding:5px 10px}
+h1{font-size:22px;line-height:1.8;color:#071b31;margin:12px 0}
+.desc{font-size:14px;line-height:2.2;color:#526273;white-space:pre-line}
+.details{width:100%;border-top:1px solid #edf0f3;margin-top:15px;padding-top:10px;font-size:13px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0}
+.line span{color:#718091}
+.price{font-size:20px;font-weight:bold;margin:14px 0;color:#071b31}
+.stock{font-size:13px;color:#27815a}
+.out{color:#bd4545}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:18px}
+button,.shop{border:0;border-radius:9px;padding:11px 17px;font:inherit;font-size:13px;font-weight:bold}
+button{background:#071b31;color:#fff}
+button:disabled{opacity:.45}
+.shop{background:#edf7fb;color:#0879bd}
+#message{font-size:12px;color:#27815a;min-height:22px;margin-top:9px}
+.state{background:#fff;padding:25px;border-radius:12px;text-align:center;color:#68798a}
+footer{text-align:center;padding:24px;color:#81909d;font-size:12px}
+@media(max-width:650px){main{margin:17px auto}.card{grid-template-columns:1fr;padding:14px;gap:17px}.photo{min-height:220px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="head">
+<a href="/" class="logo"><span class="mark">DB</span><span>+ ❄️</span></a>
+<a class="back" href="/shop.html">بازگشت به فروشگاه ←</a>
+</div></header>
+<main>
+<div class="crumb"><a href="/">خانه</a> / <a href="/shop.html">فروشگاه</a> / جزئیات محصول</div>
+<div id="content" class="state">در حال دریافت اطلاعات محصول...</div>
+</main>
+<footer>دکتر برودت | فروشگاه تخصصی قطعات کولر گازی</footer>
+<script>
+const API="https://borodat-panel.onrender.com";
+const CART_KEY="drBorodatCart";
+const id=new URLSearchParams(location.search).get("id");
+const box=document.getElementById("content");
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function price(v){
+ const n=Number(String(v??"").replace(/[^\d.-]/g,""));
+ return Number.isFinite(n)&&n>0?n.toLocaleString("fa-IR")+" تومان":"برای اطلاع از قیمت تماس بگیرید";
+}
+function addCart(p){
+ let cart=[];
+ try{const old=JSON.parse(localStorage.getItem(CART_KEY)||"[]");if(Array.isArray(old))cart=old;}catch(e){}
+ const item=cart.find(x=>String(x.id)===String(p.id));
+ if(item)item.quantity=Number(item.quantity||1)+1;
+ else cart.push({id:p.id,name:p.name,price:p.price,image:p.image||"",quantity:1});
+ try{localStorage.setItem(CART_KEY,JSON.stringify(cart));document.getElementById("message").textContent="محصول به سبد خرید اضافه شد.";}
+ catch(e){document.getElementById("message").textContent="ذخیره سبد خرید ممکن نشد.";}
+}
+function render(p){
+ const name=String(p.name||"محصول");
+ const desc=String(p.description||"برای دریافت اطلاعات بیشتر درباره این محصول با دکتر برودت تماس بگیرید.");
+ const img=String(p.image||"");
+ const stock=Number(String(p.stock??"0").replace(/[^\d.-]/g,""));
+ const available=Number.isFinite(stock)&&stock>0;
+ const amount=Number(String(p.price??"").replace(/[^\d.-]/g,""));
+ document.title=name+" | دکتر برودت";
+ document.querySelector('meta[name="description"]').content=desc.slice(0,250);
+ document.querySelector('link[rel="canonical"]').href=location.origin+"/product.html?id="+encodeURIComponent(p.id);
+ document.querySelector('meta[property="og:title"]').content=document.title;
+ document.querySelector('meta[property="og:description"]').content=desc.slice(0,250);
+ document.querySelector('meta[property="og:url"]').content=location.href;
+ box.className="";
+ box.innerHTML='<article class="card">'+
+ '<div class="photo">'+(img?'<img src="'+esc(img)+'" alt="'+esc(name)+'">':'<span>❄️</span>')+'</div>'+
+ '<div class="info"><span class="cat">'+esc(p.category||"محصول")+'</span>'+
+ '<h1>'+esc(name)+'</h1><div class="desc">'+esc(desc)+'</div>'+
+ '<div class="details"><div class="line"><span>شناسه محصول</span><b>'+esc(p.id)+'</b></div>'+
+ '<div class="line"><span>موجودی</span><b class="'+(available?"":"out")+'">'+(available?"موجود":"ناموجود")+'</b></div></div>'+
+ '<div class="price">'+price(p.price)+'</div>'+
+ '<div class="stock '+(available?"":"out")+'">'+(available?"قابل سفارش":"برای بررسی موجودی با فروشگاه تماس بگیرید")+'</div>'+
+ '<div class="actions"><button id="add" '+(available?"":"disabled")+' type="button">افزودن به سبد خرید</button><a class="shop" href="/shop.html">بازگشت به فروشگاه</a></div>'+
+ '<div id="message" aria-live="polite"></div></div></article>';
+ document.getElementById("add").addEventListener("click",()=>addCart(p));
+ const schema={"@context":"https://schema.org","@type":"Product","name":name,"description":desc,"sku":String(p.id)};
+ if(img)schema.image=[img];
+ if(Number.isFinite(amount)&&amount>0)schema.offers={"@type":"Offer","price":String(amount*10),"priceCurrency":"IRR","availability":available?"https://schema.org/InStock":"https://schema.org/OutOfStock","url":location.href};
+ const s=document.createElement("script");s.type="application/ld+json";s.textContent=JSON.stringify(schema);document.head.appendChild(s);
+}
+async function load(){
+ if(!id){box.textContent="شناسه محصول در نشانی صفحه وجود ندارد.";return;}
+ try{
+  const r=await fetch(API+"/api/products/"+encodeURIComponent(id),{cache:"no-store"});
+  const d=await r.json();
+  if(!r.ok||!d.success||!d.product){box.textContent="محصول موردنظر پیدا نشد.";return;}
+  render(d.product);
+ }catch(e){box.textContent="دریافت اطلاعات محصول با مشکل روبه‌رو شد. لطفاً دوباره تلاش کنید.";}
+}
+load();
+</script>
+</body>
+</html>
