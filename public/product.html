@@ -74,7 +74,7 @@ function addCart(p){
  const normalizeDigits = value => String(value)
   .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
   .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
- const amount = Math.round((Number(normalizeDigits(p.price).replace(/[^\\d]/g, "")) || 0) / 10);
+ const amount = Math.round((Number(normalizeDigits(p.price).replace(/[^\d]/g, "")) || 0) / 10);
  if(!p.name || amount <= 0){
   document.getElementById("message").textContent="قیمت این محصول مشخص نیست.";
   return;
