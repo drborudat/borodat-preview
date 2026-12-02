@@ -244,6 +244,26 @@ function renderCart() {
   );
 }
 
+function syncCartFromStorage() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+    cart = Array.isArray(saved) ? saved.filter(x =>
+      x && typeof x.name === 'string' &&
+      Number.isFinite(Number(x.price)) &&
+      Number.isInteger(Number(x.qty)) &&
+      Number(x.price) > 0 && Number(x.qty) > 0
+    ).map(x => ({name:x.name, price:Number(x.price), qty:Number(x.qty)})) : [];
+  } catch (_) {
+    cart = [];
+  }
+  renderCart();
+}
+
+window.addEventListener('pageshow', syncCartFromStorage);
+window.addEventListener('storage', event => {
+  if (event.key === CART_KEY) syncCartFromStorage();
+});
+
 function openCart() {
   $('#cartOverlay').classList.add('open');
   document.body.classList.add('cart-open');
