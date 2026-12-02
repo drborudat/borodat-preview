@@ -1639,3 +1639,45 @@ body.search-open{overflow:hidden}
 .ac-stage.open .ac-l1{transition-delay:0s}
 .ac-stage:not(.open) .ac-l1{transition-delay:.25s}
 @media(prefers-reduced-motion:reduce){.ac-piece{transition:none}}
+
+/* هدر جدید دکتر برودت */
+.header .logo-caption {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1px;
+}
+.header .logo .logo-name {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  white-space:nowrap;
+  font-size:20px;
+  font-weight:700;
+  line-height:1.3;
+  color:#fff;
+}
+.header .logo-divider { opacity:.65; }
+.header .logo-mark {
+  display:inline-flex;
+  direction:ltr;
+  align-items:center;
+  gap:3px;
+  font-size:19px;
+  font-weight:800;
+  color:#fff;
+}
+.header .logo-mark .snow { font-size:20px; }
+.header .logo-mark b { font-weight:900; }
+.header .logo-caption small {
+  font-size:8.5px !important;
+  line-height:1.3;
+  color:#c5d2e0 !important;
+}
+@media(max-width:700px) {
+  .header .logo .logo-name { font-size:17px; gap:4px; }
+  .header .logo-mark { font-size:16px; }
+  .header .logo-mark .snow { font-size:18px; }
+  .header .logo-caption small { font-size:8px !important; }
+}
