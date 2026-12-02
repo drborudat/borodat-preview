@@ -53,10 +53,10 @@ footer{text-align:center;padding:24px;color:#81909d;font-size:12px}
 <body>
 <header><div class="head">
 <a href="/" class="logo"><span class="mark">DB</span><span>+ ❄️</span></a>
-<a class="back" href="/shop.html">بازگشت به فروشگاه ←</a>
+<a class="back" href="/">بازگشت به فروشگاه ←</a>
 </div></header>
 <main>
-<div class="crumb"><a href="/">خانه</a> / <a href="/shop.html">فروشگاه</a> / جزئیات محصول</div>
+<div class="crumb"><a href="/">خانه</a> / <a href="/">فروشگاه</a> / جزئیات محصول</div>
 <div id="content" class="state">در حال دریافت اطلاعات محصول...</div>
 </main>
 <footer>دکتر برودت | فروشگاه تخصصی قطعات کولر گازی</footer>
@@ -101,7 +101,7 @@ function render(p){
  '<div class="line"><span>موجودی</span><b class="'+(available?"":"out")+'">'+(available?"موجود":"ناموجود")+'</b></div></div>'+
  '<div class="price">'+price(p.price)+'</div>'+
  '<div class="stock '+(available?"":"out")+'">'+(available?"قابل سفارش":"برای بررسی موجودی با فروشگاه تماس بگیرید")+'</div>'+
- '<div class="actions"><button id="add" '+(available?"":"disabled")+' type="button">افزودن به سبد خرید</button><a class="shop" href="/shop.html">بازگشت به فروشگاه</a></div>'+
+ '<div class="actions"><button id="add" '+(available?"":"disabled")+' type="button">افزودن به سبد خرید</button><a class="shop" href="/">بازگشت به فروشگاه</a></div>'+
  '<div id="message" aria-live="polite"></div></div></article>';
  document.getElementById("add").addEventListener("click",()=>addCart(p));
  const schema={"@context":"https://schema.org","@type":"Product","name":name,"description":desc,"sku":String(p.id)};
