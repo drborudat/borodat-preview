@@ -13,7 +13,7 @@ window.CATALOG_CONFIG = {
   brand: 'دکتر برودت',
   brandLatin: 'Dr.Borudat',
   // نام مهندس برای واترمارک و کپی‌رایت. اگر خالی بماند فقط نام برند می‌آید.
-  engineer: 'رضا مهدی‌زاده',
+  engineer: 'مهندس مهدی‌زاده',
   site: 'drborudat.ir',
   whatsapp: '989197701790',
   phoneDisplay: '09197701790',

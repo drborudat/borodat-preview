@@ -101,7 +101,7 @@
     h += '<div class="inquiry"><h3>برای استعلام قیمت این را بگویید</h3><div class="chips">' +
       p.specs.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>' +
       '<div class="actions"><a class="btn primary" target="_blank" rel="noopener" href="' + wa(p.title) + '">استعلام در واتساپ</a>' +
-      '<a class="btn" href="/shop.html">مشاهده‌ی فروشگاه</a></div></div>';
+      '<a class="btn" href="/">مشاهده‌ی فروشگاه</a></div></div>';
 
     h += '</div></div></section>';
     return h;
