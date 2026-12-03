@@ -3,395 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#071b31">
-<meta name="description" content="کاتالوگ سه‌بعدی قطعات کولر گازی و تجهیزات برودتی دکتر برودت">
-<title>کاتالوگ سه‌بعدی قطعات | دکتر برودت</title>
-
-<style>
-@font-face {
-  font-family: Vazirmatn;
-  src: url('/fonts/Vazirmatn-Regular.woff2');
-  font-weight: 400;
-}
-@font-face {
-  font-family: Vazirmatn;
-  src: url('/fonts/Vazirmatn-Bold.woff2');
-  font-weight: 700;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  background:#071b31;
-  color:#f3f7fb;
-  font-family:Vazirmatn,sans-serif;
-}
-a { color:inherit;text-decoration:none; }
-header {
-  height:66px;
-  padding:0 5%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid #ffffff16;
-  background:#091e35;
-}
-.brand { font-size:17px;font-weight:700; }
-.brand span { color:#8bc9ed; }
-.back {
-  color:#c2d3e2;
-  font-size:12px;
-}
-main {
-  max-width:1120px;
-  margin:auto;
-  padding:38px 18px 70px;
-}
-.intro { margin-bottom:25px; }
-.eyebrow {
-  color:#86c9ed;
-  font-size:11px;
-  letter-spacing:1px;
-}
-h1 {
-  font-size:25px;
-  margin:9px 0;
-}
-.intro p {
-  color:#a9bbcc;
-  font-size:13px;
-  line-height:2;
-  margin:0;
-}
-.layout {
-  display:grid;
-  grid-template-columns:1.45fr 1fr;
-  gap:18px;
-  align-items:stretch;
-}
-.viewer {
-  min-width:0;
-  border:1px solid #ffffff17;
-  border-radius:13px;
-  overflow:hidden;
-  background:radial-gradient(ellipse at center,#203b53,#0a1c30 72%);
-  position:relative;
-  min-height:390px;
-}
-model-viewer {
-  width:100%;
-  height:390px;
-  background:transparent;
-  --poster-color:transparent;
-}
-.viewer-label {
-  position:absolute;
-  top:15px;
-  right:16px;
-  z-index:2;
-  background:#071b31bd;
-  border:1px solid #ffffff20;
-  border-radius:20px;
-  padding:6px 11px;
-  font-size:10px;
-  pointer-events:none;
-}
-.hint {
-  position:absolute;
-  bottom:12px;
-  left:12px;
-  color:#b8cbd9;
-  font-size:10px;
-  pointer-events:none;
-}
-.info {
-  background:#0c243d;
-  border:1px solid #ffffff16;
-  border-radius:13px;
-  padding:22px;
-}
-.tag {
-  color:#8bc9ed;
-  font-size:11px;
-}
-.info h2 {
-  font-size:21px;
-  margin:9px 0;
-}
-.desc {
-  color:#bdcbd8;
-  font-size:12px;
-  line-height:2.1;
-}
-.divider {
-  height:1px;
-  background:#ffffff16;
-  margin:18px 0;
-}
-.info h3 {
-  font-size:13px;
-  margin:0 0 12px;
-}
-.specs {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-.spec {
-  background:#142f49;
-  border-radius:8px;
-  padding:11px;
-}
-.spec small {
-  display:block;
-  color:#9eb3c6;
-  font-size:10px;
-}
-.spec b {
-  display:block;
-  margin-top:5px;
-  font-size:12px;
-}
-.note {
-  color:#9db2c5;
-  font-size:10px;
-  line-height:2;
-  margin-top:16px;
-}
-.section-title {
-  margin:38px 0 15px;
-  font-size:17px;
-}
-
-.parts {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:14px;
-}
-.part {
-  min-width:0;
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  padding:14px;
-  border:1px solid #ffffff16;
-  border-radius:10px;
-  background:#0c243d;
-}
-.part-icon {
-  width:34px;
-  height:34px;
-  display:grid;
-  place-items:center;
-  background:#193d5b;
-  color:#9bd7f5;
-  border-radius:9px;
-  font-size:18px;
-  margin-bottom:10px;
-}
-.part b { font-size:13px; }
-.part p {
-  font-size:11px;
-  line-height:1.9;
-  color:#aebfd0;
-  margin-bottom:0;
-}
-.part model-viewer {
-  display:block;
-  width:100%;
-  height:210px;
-  background:radial-gradient(ellipse at center,#203b53,#0c243d 72%);
-  --poster-color:transparent;
-  border-radius:9px;
-  margin-bottom:12px;
-}
-.part-capacitor {
-  grid-column:auto;
-  display:flex;
-  flex-direction:column;
-  gap:0;
-  padding:14px;
-}
-.part-capacitor model-viewer {
-  height:220px;
-}
-.capacitor-info {
-  padding:0;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-}
-.capacitor-info .part-icon { margin-bottom:10px; }
-.capacitor-info b { font-size:13px; }
-.capacitor-info p { font-size:11px; }
-.capacitor-spec {
-  display:inline-block;
-  margin:8px 0;
-  padding:5px 9px;
-  border-radius:7px;
-  background:#193d5b;
-  color:#b9e5fa;
-  font-size:11px;
-}
-@media(max-width:700px) {
-  main { padding:27px 15px 45px; }
-  h1 { font-size:21px; }
-  .layout { grid-template-columns:1fr; }
-  .viewer { min-height:320px; }
-  .layout model-viewer { height:320px; }
-  .info { padding:18px; }
-  .parts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-  .part { padding:11px; }
-  .part model-viewer { height:175px; }
-  .part-capacitor { padding:11px; }
-  .part-capacitor model-viewer { height:190px; }
-}
-
-footer {
-  text-align:center;
-  padding:20px;
-  color:#8299ad;
-  border-top:1px solid #ffffff15;
-  font-size:11px;
-}
-</style>
-
-<script type="module"
-src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js">
-</script>
+<meta name="theme-color" content="#f3eee3">
+<meta name="description" content="کاتالوگ فنی قطعات کولر گازی دکتر برودت: انواع کمپرسور، شیر انبساط، موتور فن، برد، گاز مبرد و سنسور، همراه مدل سه‌بعدی و راهنمای انتخاب.">
+<meta name="author" content="دکتر برودت">
+<link rel="canonical" href="https://drborudat.ir/catalog.html">
+<link rel="icon" href="/icons/icon-192.png">
+<title>کاتالوگ فنی قطعات | دکتر برودت</title>
+<link rel="stylesheet" href="/catalog/catalog.css">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js" onerror="var s=document.createElement('script');s.type='module';s.src='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js';document.head.appendChild(s)"></script>
 </head>
-
 <body>
-<header>
-  <a class="brand" href="/">دکتر برودت <span>❄ + DB</span></a>
+
+<div class="top">
+  <a class="logo" href="/">دکتر برودت<em>DB+</em></a>
   <a class="back" href="/">بازگشت به فروشگاه ←</a>
-</header>
+</div>
 
-<main>
-  <div class="intro">
-    <div class="eyebrow">DR BORUDAT · 3D CATALOG</div>
-    <h1>کاتالوگ سه‌بعدی قطعات برودتی</h1>
-    <p>قطعات تخصصی کولر گازی را از نزدیک ببینید و با عملکرد آن‌ها آشنا شوید.</p>
+<div class="hero">
+  <div>
+    <small>Dr.Borudat · Parts Catalog</small>
+    <h1>کاتالوگ فنی<br>قطعات کولر گازی</h1>
   </div>
+  <p><b id="part-count">۱۰</b> قطعه، با انواع، علائم خرابی و راهنمای انتخاب. قبل از خرید بدانید کدام نوع برای کولر شما درست است.</p>
+</div>
 
-  <section class="layout">
-    <div class="viewer">
-      <div class="viewer-label">مدل سه‌بعدی · کمپرسور روتاری</div>
+<div class="wrap">
+  <nav class="index" aria-label="فهرست قطعات">
+    <h6>فهرست</h6>
+    <div><ul id="index-list"></ul></div>
+  </nav>
+  <main id="parts"></main>
+</div>
 
-      <model-viewer
-        src="/models/rotary-compressor.glb"
-        alt="مدل سه‌بعدی کمپرسور روتاری کولر گازی"
-        camera-controls
-        auto-rotate
-        auto-rotate-delay="1500"
-        rotation-per-second="18deg"
-        interaction-prompt="none"
-        shadow-intensity="1"
-        exposure="1.15"
-        field-of-view="45deg"
-        camera-orbit="35deg 70deg 10m"
-        min-camera-orbit="auto auto 2m"
-        max-camera-orbit="auto auto 12m"
-        touch-action="pan-y">
-      </model-viewer>
+<footer>
+  <p id="copy-line">© دکتر برودت</p>
+  <p class="credits" id="credits" hidden></p>
+  <p class="rule">متن، جدول‌ها و مدل‌های این کاتالوگ اختصاصی است؛ کپی یا بازنشر بدون اجازه‌ی کتبی ممنوع است.</p>
+</footer>
 
-      <div class="hint">با انگشت بچرخانید · برای زوم دو انگشت</div>
-    </div>
-
-    <article class="info">
-      <div class="tag">COMPRESSOR · ROTARY</div>
-      <h2>کمپرسور روتاری</h2>
-      <p class="desc">
-        کمپرسور روتاری یکی از اجزای اصلی سیستم تهویه مطبوع است.
-        این قطعه با مکش گاز مبرد، فشرده‌سازی آن و انتقال به مدار،
-        در چرخه سرمایش نقش اصلی دارد.
-      </p>
-
-      <div class="divider"></div>
-      <h3>اجزای قابل بررسی</h3>
-
-      <div class="specs">
-        <div class="spec">
-          <small>موتور</small>
-          <b>استاتور و روتور</b>
-        </div>
-        <div class="spec">
-          <small>مکانیزم تراکم</small>
-          <b>رولر و تیغه</b>
-        </div>
-        <div class="spec">
-          <small>محور انتقال نیرو</small>
-          <b>شفت اصلی</b>
-        </div>
-        <div class="spec">
-          <small>بدنه</small>
-          <b>پوسته هرمتیک</b>
-        </div>
-      </div>
-
-      <p class="note">
-        این مدل برای آموزش و آشنایی با ساختار کلی کمپرسور است.
-        مشخصات واقعی مانند ظرفیت، ولتاژ و نوع مبرد به مدل سازنده بستگی دارد.
-      </p>
-    </article>
-  </section>
-
-  <h2 class="section-title">سایر قطعات کاتالوگ</h2>
-
-  <section class="parts">
-    <article class="part part-capacitor">
-      <model-viewer
-        src="/models/cbb65-capacitor.glb"
-        alt="مدل سه‌بعدی خازن استوانه‌ای کولر گازی CBB65"
-        camera-controls
-        auto-rotate
-        auto-rotate-delay="1200"
-        rotation-per-second="18deg"
-        interaction-prompt="none"
-        shadow-intensity="1"
-        exposure="1.1"
-        touch-action="pan-y">
-      </model-viewer>
-      <div class="capacitor-info">
-        <div class="part-icon">◉</div>
-        <b>خازن کولر گازی CBB65</b>
-        <p>برای ذخیره انرژی الکتریکی و کمک به راه‌اندازی یا کارکرد موتور کمپرسور و فن استفاده می‌شود.</p>
-        <span class="capacitor-spec">نمونه مشخصات: 50µF · 450VAC</span>
-        <p>با لمس مدل می‌توانید آن را بچرخانید و از نزدیک بررسی کنید.</p>
-      </div>
-    </article>
-
-    <article class="part">
-      <div class="part-icon">⌁</div>
-      <b>کنتاکتور</b>
-      <p>قطع و وصل مدار قدرت تجهیزات الکتریکی.</p>
-    </article>
-
-    <article class="part">
-      <div class="part-icon">◈</div>
-      <b>شیر انبساط</b>
-      <p>تنظیم جریان مبرد ورودی به اواپراتور.</p>
-    </article>
-
-    <article class="part">
-      <div class="part-icon">⌖</div>
-      <b>سنسور دما</b>
-      <p>اندازه‌گیری دما و ارسال اطلاعات به سیستم کنترل.</p>
-    </article>
-
-    <article class="part">
-      <div class="part-icon">✳</div>
-      <b>موتور فن</b>
-      <p>ایجاد جریان هوا در یونیت داخلی یا خارجی.</p>
-    </article>
-
-    <article class="part">
-      <div class="part-icon">+</div>
-      <b>قطعات بیشتر</b>
-      <p>به‌زودی در کاتالوگ سه‌بعدی دکتر برودت.</p>
-    </article>
-  </section>
-</main>
-
-<footer>دکتر برودت · تخصصی در لوازم کولر گازی</footer>
+<noscript><p style="padding:20px;text-align:center">برای مشاهده‌ی کاتالوگ، جاوااسکریپت را فعال کنید.</p></noscript>
+<script src="/catalog/data.js"></script>
+<script src="/catalog/catalog.js"></script>
 </body>
 </html>
