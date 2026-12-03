@@ -88,6 +88,7 @@
         h += '<div class="variant" role="tabpanel" data-variant="' + v.id + '"' + (k ? ' hidden' : '') + '>' +
           '<div class="vtag">' + esc(v.tag) + '</div><p>' + esc(v.text) + '</p>' + dl(v.rows) + '</div>';
       });
+      if (p.table) h += table(p.table);
     } else {
       h += '<p class="single-text">' + esc(p.text) + '</p>';
       if (p.table) h += table(p.table);
