@@ -161,55 +161,32 @@ model-viewer {
   margin:38px 0 15px;
   font-size:17px;
 }
+
 .parts {
   display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
 }
 .part {
-  padding:16px;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  padding:14px;
   border:1px solid #ffffff16;
   border-radius:10px;
   background:#0c243d;
 }
 .part-icon {
-  width:38px;
-  height:38px;
+  width:34px;
+  height:34px;
   display:grid;
   place-items:center;
   background:#193d5b;
   color:#9bd7f5;
   border-radius:9px;
-  font-size:19px;
-  margin-bottom:12px;
-}
-.part-capacitor {
-  grid-column:1/-1;
-  display:grid;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  align-items:center;
-  gap:16px;
-  padding:12px 18px;
-}
-.part-capacitor model-viewer {
-  width:100%;
-  height:230px;
-  background:radial-gradient(ellipse at center,#203b53,#0c243d 72%);
-  --poster-color:transparent;
-  border-radius:10px;
-}
-.capacitor-info { padding:12px; }
-.capacitor-info .part-icon { margin-bottom:12px; }
-.capacitor-info b { font-size:16px; }
-.capacitor-info p { font-size:12px; }
-.capacitor-spec {
-  display:inline-block;
-  margin-top:8px;
-  padding:5px 9px;
-  border-radius:7px;
-  background:#193d5b;
-  color:#b9e5fa;
-  font-size:11px;
+  font-size:18px;
+  margin-bottom:10px;
 }
 .part b { font-size:13px; }
 .part p {
@@ -218,11 +195,41 @@ model-viewer {
   color:#aebfd0;
   margin-bottom:0;
 }
-footer {
-  text-align:center;
-  padding:20px;
-  color:#8299ad;
-  border-top:1px solid #ffffff15;
+.part model-viewer {
+  display:block;
+  width:100%;
+  height:210px;
+  background:radial-gradient(ellipse at center,#203b53,#0c243d 72%);
+  --poster-color:transparent;
+  border-radius:9px;
+  margin-bottom:12px;
+}
+.part-capacitor {
+  grid-column:auto;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  padding:14px;
+}
+.part-capacitor model-viewer {
+  height:220px;
+}
+.capacitor-info {
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+.capacitor-info .part-icon { margin-bottom:10px; }
+.capacitor-info b { font-size:13px; }
+.capacitor-info p { font-size:11px; }
+.capacitor-spec {
+  display:inline-block;
+  margin:8px 0;
+  padding:5px 9px;
+  border-radius:7px;
+  background:#193d5b;
+  color:#b9e5fa;
   font-size:11px;
 }
 @media(max-width:700px) {
@@ -230,16 +237,21 @@ footer {
   h1 { font-size:21px; }
   .layout { grid-template-columns:1fr; }
   .viewer { min-height:320px; }
-  model-viewer { height:320px; }
+  .layout model-viewer { height:320px; }
   .info { padding:18px; }
-  .parts { grid-template-columns:repeat(2,1fr); }
-  .part-capacitor {
-    grid-template-columns:1fr;
-    gap:4px;
-    padding:12px;
-  }
-  .part-capacitor model-viewer { height:210px; }
-  .capacitor-info { padding:8px 10px 12px; }
+  .parts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .part { padding:11px; }
+  .part model-viewer { height:175px; }
+  .part-capacitor { padding:11px; }
+  .part-capacitor model-viewer { height:190px; }
+}
+
+footer {
+  text-align:center;
+  padding:20px;
+  color:#8299ad;
+  border-top:1px solid #ffffff15;
+  font-size:11px;
 }
 </style>
 
